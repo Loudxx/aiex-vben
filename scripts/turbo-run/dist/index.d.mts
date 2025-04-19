@@ -1,2 +1,0 @@
-export * from "/Users/loud/workspace/java/learn/back/vue-vben-admin-main/scripts/turbo-run/src/index.js";
-export { default } from "/Users/loud/workspace/java/learn/back/vue-vben-admin-main/scripts/turbo-run/src/index.js";
