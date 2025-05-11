@@ -42,3 +42,7 @@
 html .el-loading-mask {
   z-index: 1000;
 }
+
+.mb20{
+  margin-bottom: 20px;
+}
