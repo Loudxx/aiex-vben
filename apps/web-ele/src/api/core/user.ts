@@ -5,6 +5,6 @@ import { requestClient } from '#/api/request';
 /**
  * 获取用户信息
  */
-export async function getUserListApi() {
-  return requestClient.get<UserInfo>('/user/listByQuery');
+export async function getUserListApi(data) {
+  return requestClient.post<UserInfo>('/system/user/pageByQuery', data);
 }

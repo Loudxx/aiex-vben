@@ -1,7 +1,15 @@
 <script lang="ts" setup>
-import type { UserForm, UserQuery, UserVO } from '@vben/types';
+import type { FormInstance } from 'element-plus';
 
-import { reactive, ref, toRefs } from 'vue';
+import type {
+  PageData,
+  SelectDTO,
+  UserDTO,
+  UserQuery,
+  UserVO,
+} from '@vben/types';
+
+import { onMounted, reactive, ref, toRefs } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -19,30 +27,26 @@ import {
   ElTable,
 } from 'element-plus';
 
-const initFormData: UserForm = {
-  userId: undefined,
-  deptId: undefined,
-  userName: '',
-  nickName: undefined,
-  password: '',
-  phonenumber: undefined,
-  email: undefined,
-  sex: undefined,
+import { getUserListApi } from '#/api';
+
+const initFormData: UserDTO = {
+  username: '',
+  nickname: '',
+  mobile: '',
+  email: '',
+  sex: '',
   status: '0',
-  remark: '',
-  postIds: [],
-  roleIds: [],
+  id: '',
+  avatar: '',
 };
-const initData: PageData<UserForm, UserQuery> = {
+const initData: PageData<UserDTO, UserQuery> = {
   form: { ...initFormData },
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    userName: '',
-    phonenumber: '',
+    username: '',
+    mobile: '',
     status: '',
-    deptId: '',
-    roleId: '',
   },
   rules: {
     userName: [
@@ -67,7 +71,7 @@ const initData: PageData<UserForm, UserQuery> = {
       },
       {
         pattern: /^[^<>"'|\\]+$/,
-        message: '不能包含非法字符：< > " \' \\\ |',
+        message: String.raw`不能包含非法字符：< > " ' \ |`,
         trigger: 'blur',
       },
     ],
@@ -88,20 +92,22 @@ const initData: PageData<UserForm, UserQuery> = {
     roleIds: [{ required: true, message: '用户角色不能为空', trigger: 'blur' }],
   },
 };
-const data = reactive<PageData<UserForm, UserQuery>>(initData);
-const { queryParams, form, rules } =
-  toRefs<PageData<UserForm, UserQuery>>(data);
+const data = reactive<PageData<UserDTO, UserQuery>>(initData);
+const { queryParams, rules } = toRefs<PageData<UserDTO, UserQuery>>(data);
 const userList = ref<UserVO[]>();
+const statusOptions = ref<SelectDTO[]>();
+const dateRange = ref<String[]>();
+const queryFormRef = ref<FormInstance>();
+const loading = ref(true);
+const total = ref(0);
 
 /** 查询用户列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await api.listUser(
-    proxy?.addDateRange(queryParams.value, dateRange.value),
-  );
+  const res = await getUserListApi({ pageNumber: 1, pageSize: 10 });
   loading.value = false;
-  userList.value = res.rows;
-  total.value = res.total;
+  userList.value = res.tableData;
+  total.value = res.count;
 };
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -113,22 +119,29 @@ const resetQuery = () => {
   dateRange.value = ['', ''];
   queryFormRef.value?.resetFields();
   queryParams.value.pageNum = 1;
-  queryParams.value.deptId = undefined;
-  deptTreeRef.value?.setCurrentKey(undefined);
   handleQuery();
 };
 
 const showAdd = () => {};
+
+onMounted(() => {
+  getList(); // 初始化列表数据
+});
 </script>
 <template>
   <Page>
     <ElCard shadow="hover" class="mb20">
-      <ElForm ref="queryFormRef" :model="queryParams" :inline="true">
+      <ElForm
+        ref="queryFormRef"
+        :model="queryParams"
+        :inline="true"
+        :rules="rules"
+      >
         <ElRow>
           <ElCol :span="6">
-            <ElFormItem label="用户名称" prop="userName">
+            <ElFormItem label="用户名称" prop="username">
               <ElInput
-                v-model="queryParams.userName"
+                v-model="queryParams.username"
                 placeholder="请输入用户名称"
                 clearable
                 @keyup.enter="handleQuery"
@@ -138,7 +151,7 @@ const showAdd = () => {};
           <ElCol :span="6">
             <ElFormItem label="手机号码" prop="phonenumber">
               <ElInput
-                v-model="queryParams.phonenumber"
+                v-model="queryParams.mobile"
                 placeholder="请输入手机号码"
                 clearable
                 @keyup.enter="handleQuery"
@@ -154,7 +167,7 @@ const showAdd = () => {};
                 clearable
               >
                 <ElOption
-                  v-for="dict in sys_normal_disable"
+                  v-for="dict in statusOptions"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -191,7 +204,7 @@ const showAdd = () => {};
       <div>
         <ElButton type="primary" icon="Add" @click="showAdd"> 新增 </ElButton>
       </div>
-      <ElTable :height="350" />
+      <ElTable :height="400" />
     </ElCard>
   </Page>
 </template>

@@ -7,29 +7,41 @@ type SelectOption = BasicOption;
 
 type TabOption = BasicOption;
 
-interface BasicUserInfo {
-  /**
-   * 头像
-   */
-  avatar: string;
-  /**
-   * 用户昵称
-   */
-  realName: string;
-  /**
-   * 用户角色
-   */
-  roles?: string[];
-  /**
-   * 用户id
-   */
-  userId: string;
-  /**
-   * 用户名
-   */
-  username: string;
-}
-
 type ClassType = Array<object | string> | object | string;
 
-export type { BasicOption, BasicUserInfo, ClassType, SelectOption, TabOption };
+/**
+ * 分页数据
+ * T : 表单数据
+ * D : 查询参数
+ */
+interface PageData<T, D> {
+  form: T;
+  queryParams: D;
+  rules: ElFormRules;
+}
+
+/**
+ * 分页查询参数
+ */
+interface PageQuery {
+  pageNum: number;
+  pageSize: number;
+}
+
+/**
+ * 分页查询参数
+ */
+interface SelectDTO {
+  label: string;
+  value: string;
+}
+
+export type {
+  BasicOption,
+  ClassType,
+  PageData,
+  PageQuery,
+  SelectDTO,
+  SelectOption,
+  TabOption,
+};
