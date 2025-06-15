@@ -11,22 +11,22 @@ interface UserVO {
   nickname: string;
   email: string;
   mobile: string;
-  sex: string;
+  sex: number;
   avatar: string;
-  status: string;
+  status: number;
   roles: RoleVO[];
 }
 
 /** 用户信息 */
 interface UserDTO {
-  id: number | string;
+  id: number | undefined;
   username: string;
   nickname: string;
   email: string;
   mobile: string;
-  sex: string;
+  sex: number | undefined;
   avatar: string;
-  status: string;
+  status: number | undefined;
 }
 
 /**

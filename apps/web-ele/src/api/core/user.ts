@@ -1,10 +1,24 @@
-import type { UserInfo } from '@vben/types';
+import type { PageQuery, UserDTO } from '@vben/types';
 
 import { requestClient } from '#/api/request';
 
 /**
  * 获取用户信息
  */
-export async function getUserListApi(data) {
-  return requestClient.post<UserInfo>('/system/user/pageByQuery', data);
+export async function getUserListApi(data: PageQuery) {
+  return requestClient.post<UserDTO>('/system/user/pageByQuery', data);
+}
+
+/**
+ * 新增用户
+ */
+export async function saveUserApi(data: UserDTO) {
+  return requestClient.post<UserDTO>('/system/user/save', data);
+}
+
+/**
+ * 根据id查询
+ */
+export async function getUserByIdApi(params: any) {
+  return requestClient.get<UserDTO>('/system/user/getById', { params });
 }

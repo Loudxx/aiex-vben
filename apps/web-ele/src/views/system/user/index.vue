@@ -18,38 +18,45 @@ import {
   ElCard,
   ElCol,
   ElDatePicker,
+  ElDescriptions,
+  ElDescriptionsItem,
+  ElDrawer,
   ElForm,
   ElFormItem,
   ElInput,
   ElOption,
+  ElPagination,
+  ElRadio,
+  ElRadioGroup,
   ElRow,
   ElSelect,
   ElTable,
+  ElTableColumn,
 } from 'element-plus';
 
-import { getUserListApi } from '#/api';
+import { getUserByIdApi, getUserListApi, saveUserApi } from '#/api';
 
 const initFormData: UserDTO = {
   username: '',
   nickname: '',
   mobile: '',
   email: '',
-  sex: '',
-  status: '0',
-  id: '',
+  sex: undefined,
+  status: undefined,
+  id: undefined,
   avatar: '',
 };
 const initData: PageData<UserDTO, UserQuery> = {
   form: { ...initFormData },
   queryParams: {
-    pageNum: 1,
+    pageNumber: 1,
     pageSize: 10,
-    username: '',
-    mobile: '',
-    status: '',
+    username: undefined,
+    mobile: undefined,
+    status: undefined,
   },
   rules: {
-    userName: [
+    username: [
       { required: true, message: '用户名称不能为空', trigger: 'blur' },
       {
         min: 2,
@@ -58,23 +65,10 @@ const initData: PageData<UserDTO, UserQuery> = {
         trigger: 'blur',
       },
     ],
-    nickName: [
+    nickname: [
       { required: true, message: '用户昵称不能为空', trigger: 'blur' },
     ],
-    password: [
-      { required: true, message: '用户密码不能为空', trigger: 'blur' },
-      {
-        min: 5,
-        max: 20,
-        message: '用户密码长度必须介于 5 和 20 之间',
-        trigger: 'blur',
-      },
-      {
-        pattern: /^[^<>"'|\\]+$/,
-        message: String.raw`不能包含非法字符：< > " ' \ |`,
-        trigger: 'blur',
-      },
-    ],
+    sex: [{ required: true, message: '性别不能为空', trigger: 'blur' }],
     email: [
       {
         type: 'email',
@@ -82,7 +76,7 @@ const initData: PageData<UserDTO, UserQuery> = {
         trigger: ['blur', 'change'],
       },
     ],
-    phonenumber: [
+    mobile: [
       {
         pattern: /^1[3-9|]\d{9}$/,
         message: '请输入正确的手机号码',
@@ -95,34 +89,119 @@ const initData: PageData<UserDTO, UserQuery> = {
 const data = reactive<PageData<UserDTO, UserQuery>>(initData);
 const { queryParams, rules } = toRefs<PageData<UserDTO, UserQuery>>(data);
 const userList = ref<UserVO[]>();
-const statusOptions = ref<SelectDTO[]>();
-const dateRange = ref<String[]>();
+const statusOptions = ref<SelectDTO[]>([
+  { label: '启用', value: '0' },
+  { label: '禁用', value: '1' },
+]);
+const dateRange = ref<[string, string]>();
 const queryFormRef = ref<FormInstance>();
 const loading = ref(true);
 const total = ref(0);
+const addDrawerVisable = ref(false);
+const detailDrawerVisable = ref(false);
+const editDrawerVisable = ref(false);
+const addFormRef = ref<FormInstance>();
+const addFormData = ref<UserDTO>({
+  id: undefined,
+  username: '',
+  nickname: '',
+  email: '',
+  mobile: '',
+  sex: undefined,
+  avatar: '',
+  status: undefined,
+});
+const editFormRef = ref<FormInstance>();
+const editFormData = ref<UserDTO>({
+  id: undefined,
+  username: '',
+  nickname: '',
+  email: '',
+  mobile: '',
+  sex: undefined,
+  avatar: '',
+  status: undefined,
+});
+const detailFormData = ref<UserDTO>({
+  id: undefined,
+  username: '',
+  nickname: '',
+  email: '',
+  mobile: '',
+  sex: undefined,
+  avatar: '',
+  status: undefined,
+});
 
 /** 查询用户列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await getUserListApi({ pageNumber: 1, pageSize: 10 });
+  const res = await getUserListApi({
+    ...queryParams.value,
+    createTimeStart: dateRange.value?.[0],
+    createTimeEnd: dateRange.value?.[1],
+  });
   loading.value = false;
   userList.value = res.tableData;
   total.value = res.count;
 };
 /** 搜索按钮操作 */
 const handleQuery = () => {
-  queryParams.value.pageNum = 1;
+  queryParams.value.pageNumber = 1;
   getList();
 };
 /** 重置按钮操作 */
 const resetQuery = () => {
   dateRange.value = ['', ''];
   queryFormRef.value?.resetFields();
-  queryParams.value.pageNum = 1;
+  queryParams.value.pageNumber = 1;
   handleQuery();
 };
 
-const showAdd = () => {};
+const showAdd = () => {
+  addDrawerVisable.value = true;
+};
+
+const showDetail = async (row: UserDTO) => {
+  const res = await getUserByIdApi({
+    id: row.id,
+  });
+  detailFormData.value = res;
+  detailDrawerVisable.value = true;
+};
+
+const showEdit = async (row: UserDTO) => {
+  const res = await getUserByIdApi({
+    id: row.id,
+  });
+  editFormData.value = res;
+  editDrawerVisable.value = true;
+};
+
+const add = async () => {
+  addFormRef.value?.validate();
+  await saveUserApi({
+    ...addFormData.value,
+  });
+  addDrawerVisable.value = false;
+  getList();
+};
+
+const edit = async () => {
+  editFormRef.value?.validate();
+  await saveUserApi({
+    ...editFormData.value,
+  });
+  editDrawerVisable.value = false;
+  getList();
+};
+
+const handleSizeChange = () => {
+  getList();
+};
+const handleCurrentChange = () => {
+  getList();
+};
 
 onMounted(() => {
   getList(); // 初始化列表数据
@@ -130,7 +209,7 @@ onMounted(() => {
 </script>
 <template>
   <Page>
-    <ElCard shadow="hover" class="mb20">
+    <ElCard shadow="never" class="mb20">
       <ElForm
         ref="queryFormRef"
         :model="queryParams"
@@ -165,6 +244,7 @@ onMounted(() => {
                 v-model="queryParams.status"
                 placeholder="用户状态"
                 clearable
+                style="width: 200px"
               >
                 <ElOption
                   v-for="dict in statusOptions"
@@ -200,11 +280,170 @@ onMounted(() => {
         </ElRow>
       </ElForm>
     </ElCard>
-    <ElCard shadow="hover">
-      <div>
-        <ElButton type="primary" icon="Add" @click="showAdd"> 新增 </ElButton>
+    <ElCard shadow="never">
+      <div style="margin-bottom: 10px">
+        <ElButton type="primary" @click="showAdd"> 新增 </ElButton>
       </div>
-      <ElTable :height="400" />
+      <ElTable
+        size="small"
+        :data="userList"
+        :border="true"
+        :height="350"
+        :header-cell-style="{ background: '#f4f6f8', color: '#000000' }"
+        v-loading="loading"
+      >
+        <ElTableColumn label="id" prop="id" sortable />
+        <ElTableColumn label="用户名" prop="username" sortable />
+        <ElTableColumn label="昵称" prop="nickname" sortable />
+        <ElTableColumn label="性别" prop="sex" sortable>
+          <template #default="scope">
+            {{ scope.row.sex === 0 ? '男' : '女' }}
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="手机号" prop="mobile" sortable />
+        <ElTableColumn label="状态" prop="status" sortable>
+          <template #default="scope">
+            {{ scope.row.status === 0 ? '启用' : '禁用' }}
+          </template>
+        </ElTableColumn>
+        <ElTableColumn label="操作" fixed="right">
+          <template #default="scope">
+            <ElButton type="text" @click="showEdit(scope.row)"> 编辑 </ElButton>
+            <ElButton type="text" @click="showDetail(scope.row)">
+              详情
+            </ElButton>
+          </template>
+        </ElTableColumn>
+      </ElTable>
+      <div style="display: flex; justify-content: flex-end; margin-top: 10px">
+        <ElPagination
+          v-model:current-page="queryParams.pageNumber"
+          v-model:page-size="queryParams.pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          size="small"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </ElCard>
+    <ElDrawer v-model="addDrawerVisable" title="新增用户" size="50%">
+      <ElCard shadow="never">
+        <template #header>
+          <span>基本信息</span>
+        </template>
+        <ElForm
+          ref="addFormRef"
+          :model="addFormData"
+          :inline="true"
+          :rules="rules"
+          label-width="80"
+        >
+          <ElRow>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="用户名" prop="username">
+                <ElInput v-model="addFormData.username" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="昵称" prop="nickname">
+                <ElInput class="w100" v-model="addFormData.nickname" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="性别" prop="sex">
+                <ElRadioGroup v-model="addFormData.sex">
+                  <ElRadio value="0" label="男" />
+                  <ElRadio value="1" label="女" />
+                </ElRadioGroup>
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="手机号" prop="mobile">
+                <ElInput v-model="addFormData.mobile" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="邮箱" prop="email">
+                <ElInput v-model="addFormData.email" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+        </ElForm>
+      </ElCard>
+      <template #footer>
+        <ElButton type="primary" @click="add"> 确认 </ElButton>
+        <ElButton @click="addDrawerVisable = false"> 取消 </ElButton>
+      </template>
+    </ElDrawer>
+    <ElDrawer v-model="detailDrawerVisable" title="用户详情" size="50%">
+      <ElDescriptions title="基本信息" :column="2" :border="true">
+        <ElDescriptionsItem label="用户名">
+          {{ detailFormData.username }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="昵称">
+          {{ detailFormData.nickname }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="性别">
+          {{ detailFormData.sex === 0 ? '男' : '女' }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="手机号">
+          {{ detailFormData.mobile }}
+        </ElDescriptionsItem>
+        <ElDescriptionsItem label="邮箱">
+          {{ detailFormData.email }}
+        </ElDescriptionsItem>
+      </ElDescriptions>
+    </ElDrawer>
+    <ElDrawer v-model="editDrawerVisable" title="编辑用户" size="50%">
+      <template #header>
+        <span>基本信息</span>
+      </template>
+      <ElCard shadow="never">
+        <ElForm
+          ref="editFormRef"
+          :model="editFormData"
+          :inline="true"
+          :rules="rules"
+          label-width="100"
+        >
+          <ElRow>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="用户名" prop="username">
+                <ElInput v-model="editFormData.username" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="昵称" prop="nickname">
+                <ElInput class="w100" v-model="editFormData.nickname" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="性别" prop="sex">
+                <ElRadioGroup v-model="editFormData.sex">
+                  <ElRadio :value="0" label="男" />
+                  <ElRadio :value="1" label="女" />
+                </ElRadioGroup>
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="手机号" prop="mobile">
+                <ElInput v-model="editFormData.mobile" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="邮箱" prop="email">
+                <ElInput v-model="editFormData.email" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+        </ElForm>
+      </ElCard>
+      <template #footer>
+        <ElButton type="primary" @click="edit"> 确认 </ElButton>
+        <ElButton @click="editDrawerVisable = false"> 取消 </ElButton>
+      </template>
+    </ElDrawer>
   </Page>
 </template>

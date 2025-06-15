@@ -8,6 +8,7 @@ import { initStores } from '@vben/stores';
 import '@vben/styles';
 import '@vben/styles/ele';
 
+import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { useTitle } from '@vueuse/core';
 import { ElLoading } from 'element-plus';
 
@@ -66,6 +67,11 @@ async function bootstrap(namespace: string) {
       useTitle(pageTitle);
     }
   });
+
+  // 注册图标
+  for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component);
+  }
 
   app.mount('#app');
 }
