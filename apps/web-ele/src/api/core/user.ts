@@ -1,12 +1,15 @@
-import type { PageQuery, UserDTO } from '@vben/types';
+import type { PageResult, UserDTO, UserQuery } from '@vben/types';
 
 import { requestClient } from '#/api/request';
 
 /**
  * 获取用户信息
  */
-export async function getUserListApi(data: PageQuery) {
-  return requestClient.post<UserDTO>('/system/user/pageByQuery', data);
+export async function getUserListApi(data: UserQuery) {
+  return requestClient.post<PageResult<UserDTO[]>>(
+    '/system/user/pageByQuery',
+    data,
+  );
 }
 
 /**

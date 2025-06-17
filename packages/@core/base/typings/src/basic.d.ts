@@ -31,6 +31,16 @@ interface PageQuery {
 /**
  * 分页查询参数
  */
+interface PageResult<T> {
+  count: number;
+  pageNumber: number;
+  pageSize: number;
+  tableData: T;
+}
+
+/**
+ * 分页查询参数
+ */
 interface SelectDTO {
   label: string;
   value: string;
@@ -41,6 +51,7 @@ export type {
   ClassType,
   PageData,
   PageQuery,
+  PageResult,
   SelectDTO,
   SelectOption,
   TabOption,

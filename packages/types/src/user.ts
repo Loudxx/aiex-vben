@@ -37,6 +37,8 @@ interface UserQuery extends PageQuery {
   email?: string;
   mobile?: string;
   status?: string;
+  createTimeStart?: string;
+  createTimeEnd?: string;
 }
 
 export type { UserDTO, UserQuery, UserVO };

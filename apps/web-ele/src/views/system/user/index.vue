@@ -1,13 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus';
 
-import type {
-  PageData,
-  SelectDTO,
-  UserDTO,
-  UserQuery,
-  UserVO,
-} from '@vben/types';
+import type { PageData, SelectDTO, UserDTO, UserQuery } from '@vben/types';
 
 import { onMounted, reactive, ref, toRefs } from 'vue';
 
@@ -88,7 +82,7 @@ const initData: PageData<UserDTO, UserQuery> = {
 };
 const data = reactive<PageData<UserDTO, UserQuery>>(initData);
 const { queryParams, rules } = toRefs<PageData<UserDTO, UserQuery>>(data);
-const userList = ref<UserVO[]>();
+const userList = ref<UserDTO[]>();
 const statusOptions = ref<SelectDTO[]>([
   { label: '启用', value: '0' },
   { label: '禁用', value: '1' },
@@ -397,10 +391,10 @@ onMounted(() => {
       </ElDescriptions>
     </ElDrawer>
     <ElDrawer v-model="editDrawerVisable" title="编辑用户" size="50%">
-      <template #header>
-        <span>基本信息</span>
-      </template>
       <ElCard shadow="never">
+        <template #header>
+          <span>基本信息</span>
+        </template>
         <ElForm
           ref="editFormRef"
           :model="editFormData"
