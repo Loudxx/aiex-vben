@@ -163,13 +163,18 @@ onMounted(() => {
 <template>
   <Page>
     <ElCard shadow="never" class="mb20">
-      <ElForm
-        ref="queryFormRef"
-        :model="queryParams"
-        :inline="true"
-        :rules="rules"
-      >
+      <ElForm ref="queryFormRef" :model="queryParams" :inline="true">
         <ElRow>
+          <ElCol :span="6">
+            <ElFormItem label="角色编码" prop="code">
+              <ElInput
+                v-model="queryParams.code"
+                placeholder="请输入角色编码"
+                clearable
+                @keyup.enter="handleQuery"
+              />
+            </ElFormItem>
+          </ElCol>
           <ElCol :span="6">
             <ElFormItem label="角色名称" prop="name">
               <ElInput
@@ -187,6 +192,7 @@ onMounted(() => {
                 placeholder="用户状态"
                 clearable
                 style="width: 200px"
+                @change="handleQuery"
               >
                 <ElOption
                   v-for="dict in statusOptions"
@@ -214,7 +220,7 @@ onMounted(() => {
         size="small"
         :data="userList"
         :border="true"
-        :height="350"
+        :height="400"
         :header-cell-style="{ background: '#f4f6f8', color: '#000000' }"
         v-loading="loading"
       >
@@ -266,12 +272,12 @@ onMounted(() => {
                 <ElInput class="w100" v-model="addFormData.code" />
               </ElFormItem>
             </ElCol>
+            <ElCol :span="12">
+              <ElFormItem class="w100" label="角色名" prop="name">
+                <ElInput v-model="addFormData.name" />
+              </ElFormItem>
+            </ElCol>
           </ElRow>
-          <ElCol :span="12">
-            <ElFormItem class="w100" label="角色名" prop="name">
-              <ElInput v-model="addFormData.name" />
-            </ElFormItem>
-          </ElCol>
         </ElForm>
       </ElCard>
       <template #footer>
@@ -288,7 +294,7 @@ onMounted(() => {
           {{ detailFormData.name }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="状态">
-          {{ detailFormData.status === '0' ? '启用' : '禁用' }}
+          {{ detailFormData.status === 0 ? '启用' : '禁用' }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElDrawer>

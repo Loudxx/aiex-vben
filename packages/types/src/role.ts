@@ -7,7 +7,7 @@ interface RoleVO {
   id: number | undefined;
   name: string;
   code: string;
-  status: string;
+  status: number;
 }
 
 /** 用户信息 */
@@ -15,7 +15,7 @@ interface RoleDTO {
   id: number | undefined;
   name: string;
   code: string;
-  status: string;
+  status: number;
 }
 
 /**
@@ -24,7 +24,7 @@ interface RoleDTO {
 interface RoleQuery extends PageQuery {
   name: string;
   code: string;
-  status: string;
+  status: number;
 }
 
 export type { RoleDTO, RoleQuery, RoleVO };

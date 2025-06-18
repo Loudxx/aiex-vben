@@ -1,13 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus';
 
-import type {
-  PageData,
-  SelectDTO,
-  UserDTO,
-  UserQuery,
-  UserVO,
-} from '@vben/types';
+import type { MenuDTO, MenuQuery, MenuVO, PageData } from '@vben/types';
 
 import { onMounted, reactive, ref, toRefs } from 'vue';
 
@@ -17,56 +11,39 @@ import {
   ElButton,
   ElCard,
   ElCol,
-  ElDatePicker,
   ElDescriptions,
   ElDescriptionsItem,
   ElDrawer,
   ElForm,
   ElFormItem,
   ElInput,
-  ElOption,
   ElPagination,
-  ElRadio,
-  ElRadioGroup,
   ElRow,
-  ElSelect,
   ElTable,
   ElTableColumn,
 } from 'element-plus';
 
-import { getUserByIdApi, getUserListApi, saveUserApi } from '#/api';
+import { getMenuByIdApi, getMenuListApi, saveMenuApi } from '#/api';
 
-const initFormData: UserDTO = {
-  username: '',
-  nickname: '',
-  mobile: '',
-  email: '',
-  sex: undefined,
-  status: undefined,
-  id: undefined,
-  avatar: '',
-};
-const initData: PageData<UserDTO, UserQuery> = {
+const initFormData: MenuDTO = {};
+const initData: PageData<MenuDTO, MenuQuery> = {
   form: { ...initFormData },
   queryParams: {
     pageNumber: 1,
     pageSize: 10,
-    username: undefined,
-    mobile: undefined,
-    status: undefined,
   },
   rules: {
     username: [
-      { required: true, message: '用户名称不能为空', trigger: 'blur' },
+      { required: true, message: '菜单名称不能为空', trigger: 'blur' },
       {
         min: 2,
         max: 20,
-        message: '用户名称长度必须介于 2 和 20 之间',
+        message: '菜单名称长度必须介于 2 和 20 之间',
         trigger: 'blur',
       },
     ],
     nickname: [
-      { required: true, message: '用户昵称不能为空', trigger: 'blur' },
+      { required: true, message: '菜单昵称不能为空', trigger: 'blur' },
     ],
     sex: [{ required: true, message: '性别不能为空', trigger: 'blur' }],
     email: [
@@ -83,17 +60,12 @@ const initData: PageData<UserDTO, UserQuery> = {
         trigger: 'blur',
       },
     ],
-    roleIds: [{ required: true, message: '用户角色不能为空', trigger: 'blur' }],
+    roleIds: [{ required: true, message: '菜单角色不能为空', trigger: 'blur' }],
   },
 };
-const data = reactive<PageData<UserDTO, UserQuery>>(initData);
-const { queryParams, rules } = toRefs<PageData<UserDTO, UserQuery>>(data);
-const userList = ref<UserVO[]>();
-const statusOptions = ref<SelectDTO[]>([
-  { label: '启用', value: '0' },
-  { label: '禁用', value: '1' },
-]);
-const dateRange = ref<[string, string]>();
+const data = reactive<PageData<MenuDTO, MenuQuery>>(initData);
+const { queryParams, rules } = toRefs<PageData<MenuDTO, MenuQuery>>(data);
+const menuList = ref<MenuVO[]>();
 const queryFormRef = ref<FormInstance>();
 const loading = ref(true);
 const total = ref(0);
@@ -101,49 +73,20 @@ const addDrawerVisable = ref(false);
 const detailDrawerVisable = ref(false);
 const editDrawerVisable = ref(false);
 const addFormRef = ref<FormInstance>();
-const addFormData = ref<UserDTO>({
-  id: undefined,
-  username: '',
-  nickname: '',
-  email: '',
-  mobile: '',
-  sex: undefined,
-  avatar: '',
-  status: undefined,
-});
+const addFormData = ref<MenuDTO>({});
 const editFormRef = ref<FormInstance>();
-const editFormData = ref<UserDTO>({
-  id: undefined,
-  username: '',
-  nickname: '',
-  email: '',
-  mobile: '',
-  sex: undefined,
-  avatar: '',
-  status: undefined,
-});
-const detailFormData = ref<UserDTO>({
-  id: undefined,
-  username: '',
-  nickname: '',
-  email: '',
-  mobile: '',
-  sex: undefined,
-  avatar: '',
-  status: undefined,
-});
+const editFormData = ref<MenuDTO>({});
+const detailFormData = ref<MenuDTO>({});
 
-/** 查询用户列表 */
+/** 查询菜单列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await getUserListApi({
+  const res = await getMenuListApi({
     ...queryParams.value,
-    createTimeStart: dateRange.value?.[0],
-    createTimeEnd: dateRange.value?.[1],
   });
   loading.value = false;
-  userList.value = res.tableData;
-  total.value = res.count;
+  menuList.value = res;
+  total.value = res.length;
 };
 /** 搜索按钮操作 */
 const handleQuery = () => {
@@ -152,7 +95,6 @@ const handleQuery = () => {
 };
 /** 重置按钮操作 */
 const resetQuery = () => {
-  dateRange.value = ['', ''];
   queryFormRef.value?.resetFields();
   queryParams.value.pageNumber = 1;
   handleQuery();
@@ -162,16 +104,16 @@ const showAdd = () => {
   addDrawerVisable.value = true;
 };
 
-const showDetail = async (row: UserDTO) => {
-  const res = await getUserByIdApi({
+const showDetail = async (row: MenuDTO) => {
+  const res = await getMenuByIdApi({
     id: row.id,
   });
   detailFormData.value = res;
   detailDrawerVisable.value = true;
 };
 
-const showEdit = async (row: UserDTO) => {
-  const res = await getUserByIdApi({
+const showEdit = async (row: MenuDTO) => {
+  const res = await getMenuByIdApi({
     id: row.id,
   });
   editFormData.value = res;
@@ -180,7 +122,7 @@ const showEdit = async (row: UserDTO) => {
 
 const add = async () => {
   addFormRef.value?.validate();
-  await saveUserApi({
+  await saveMenuApi({
     ...addFormData.value,
   });
   addDrawerVisable.value = false;
@@ -189,7 +131,7 @@ const add = async () => {
 
 const edit = async () => {
   editFormRef.value?.validate();
-  await saveUserApi({
+  await saveMenuApi({
     ...editFormData.value,
   });
   editDrawerVisable.value = false;
@@ -218,60 +160,6 @@ onMounted(() => {
       >
         <ElRow>
           <ElCol :span="6">
-            <ElFormItem label="用户名称" prop="username">
-              <ElInput
-                v-model="queryParams.username"
-                placeholder="请输入用户名称"
-                clearable
-                @keyup.enter="handleQuery"
-              />
-            </ElFormItem>
-          </ElCol>
-          <ElCol :span="6">
-            <ElFormItem label="手机号码" prop="phonenumber">
-              <ElInput
-                v-model="queryParams.mobile"
-                placeholder="请输入手机号码"
-                clearable
-                @keyup.enter="handleQuery"
-              />
-            </ElFormItem>
-          </ElCol>
-
-          <ElCol :span="6">
-            <ElFormItem label="状态" prop="status">
-              <ElSelect
-                v-model="queryParams.status"
-                placeholder="用户状态"
-                clearable
-                style="width: 200px"
-              >
-                <ElOption
-                  v-for="dict in statusOptions"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-              </ElSelect>
-            </ElFormItem>
-          </ElCol>
-          <ElCol :span="6">
-            <ElFormItem label="创建时间" style="width: 308px">
-              <ElDatePicker
-                v-model="dateRange"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                type="daterange"
-                range-separator="-"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                :default-time="[
-                  new Date(2000, 1, 1, 0, 0, 0),
-                  new Date(2000, 1, 1, 23, 59, 59),
-                ]"
-              />
-            </ElFormItem>
-          </ElCol>
-          <ElCol :span="6">
             <ElButton type="primary" icon="Search" @click="handleQuery">
               搜索
             </ElButton>
@@ -286,21 +174,15 @@ onMounted(() => {
       </div>
       <ElTable
         size="small"
-        :data="userList"
+        :data="menuList"
         :border="true"
-        :height="350"
+        :height="400"
         :header-cell-style="{ background: '#f4f6f8', color: '#000000' }"
         v-loading="loading"
       >
         <ElTableColumn label="id" prop="id" sortable />
-        <ElTableColumn label="用户名" prop="username" sortable />
-        <ElTableColumn label="昵称" prop="nickname" sortable />
-        <ElTableColumn label="性别" prop="sex" sortable>
-          <template #default="scope">
-            {{ scope.row.sex === 0 ? '男' : '女' }}
-          </template>
-        </ElTableColumn>
-        <ElTableColumn label="手机号" prop="mobile" sortable />
+        <ElTableColumn label="编码" prop="code" sortable />
+        <ElTableColumn label="名称" prop="name" sortable />
         <ElTableColumn label="状态" prop="status" sortable>
           <template #default="scope">
             {{ scope.row.status === 0 ? '启用' : '禁用' }}
@@ -328,7 +210,7 @@ onMounted(() => {
         />
       </div>
     </ElCard>
-    <ElDrawer v-model="addDrawerVisable" title="新增用户" size="50%">
+    <ElDrawer v-model="addDrawerVisable" title="新增菜单" size="50%">
       <ElCard shadow="never">
         <template #header>
           <span>基本信息</span>
@@ -342,31 +224,13 @@ onMounted(() => {
         >
           <ElRow>
             <ElCol :span="12">
-              <ElFormItem class="w100" label="用户名" prop="username">
-                <ElInput v-model="addFormData.username" />
+              <ElFormItem class="w100" label="编码" prop="code">
+                <ElInput v-model="addFormData.code" />
               </ElFormItem>
             </ElCol>
             <ElCol :span="12">
-              <ElFormItem class="w100" label="昵称" prop="nickname">
-                <ElInput class="w100" v-model="addFormData.nickname" />
-              </ElFormItem>
-            </ElCol>
-            <ElCol :span="12">
-              <ElFormItem class="w100" label="性别" prop="sex">
-                <ElRadioGroup v-model="addFormData.sex">
-                  <ElRadio value="0" label="男" />
-                  <ElRadio value="1" label="女" />
-                </ElRadioGroup>
-              </ElFormItem>
-            </ElCol>
-            <ElCol :span="12">
-              <ElFormItem class="w100" label="手机号" prop="mobile">
-                <ElInput v-model="addFormData.mobile" />
-              </ElFormItem>
-            </ElCol>
-            <ElCol :span="12">
-              <ElFormItem class="w100" label="邮箱" prop="email">
-                <ElInput v-model="addFormData.email" />
+              <ElFormItem class="w100" label="名称" prop="name">
+                <ElInput class="w100" v-model="addFormData.name" />
               </ElFormItem>
             </ElCol>
           </ElRow>
@@ -377,26 +241,17 @@ onMounted(() => {
         <ElButton @click="addDrawerVisable = false"> 取消 </ElButton>
       </template>
     </ElDrawer>
-    <ElDrawer v-model="detailDrawerVisable" title="用户详情" size="50%">
+    <ElDrawer v-model="detailDrawerVisable" title="菜单详情" size="50%">
       <ElDescriptions title="基本信息" :column="2" :border="true">
-        <ElDescriptionsItem label="用户名">
-          {{ detailFormData.username }}
+        <ElDescriptionsItem label="编码">
+          {{ detailFormData.code }}
         </ElDescriptionsItem>
-        <ElDescriptionsItem label="昵称">
-          {{ detailFormData.nickname }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem label="性别">
-          {{ detailFormData.sex === 0 ? '男' : '女' }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem label="手机号">
-          {{ detailFormData.mobile }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem label="邮箱">
-          {{ detailFormData.email }}
+        <ElDescriptionsItem label="名称">
+          {{ detailFormData.name }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElDrawer>
-    <ElDrawer v-model="editDrawerVisable" title="编辑用户" size="50%">
+    <ElDrawer v-model="editDrawerVisable" title="编辑菜单" size="50%">
       <ElCard shadow="never">
         <template #header>
           <span>基本信息</span>
@@ -410,31 +265,13 @@ onMounted(() => {
         >
           <ElRow>
             <ElCol :span="12">
-              <ElFormItem class="w100" label="用户名" prop="username">
-                <ElInput v-model="editFormData.username" />
+              <ElFormItem class="w100" label="编码" prop="code">
+                <ElInput v-model="editFormData.code" />
               </ElFormItem>
             </ElCol>
             <ElCol :span="12">
-              <ElFormItem class="w100" label="昵称" prop="nickname">
-                <ElInput class="w100" v-model="editFormData.nickname" />
-              </ElFormItem>
-            </ElCol>
-            <ElCol :span="12">
-              <ElFormItem class="w100" label="性别" prop="sex">
-                <ElRadioGroup v-model="editFormData.sex">
-                  <ElRadio :value="0" label="男" />
-                  <ElRadio :value="1" label="女" />
-                </ElRadioGroup>
-              </ElFormItem>
-            </ElCol>
-            <ElCol :span="12">
-              <ElFormItem class="w100" label="手机号" prop="mobile">
-                <ElInput v-model="editFormData.mobile" />
-              </ElFormItem>
-            </ElCol>
-            <ElCol :span="12">
-              <ElFormItem class="w100" label="邮箱" prop="email">
-                <ElInput v-model="editFormData.email" />
+              <ElFormItem class="w100" label="名称" prop="name">
+                <ElInput class="w100" v-model="editFormData.name" />
               </ElFormItem>
             </ElCol>
           </ElRow>
