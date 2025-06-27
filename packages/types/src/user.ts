@@ -1,32 +1,33 @@
 import type { PageQuery } from '@vben-core/typings';
 
-import type { RoleVO } from './role';
+import type { RoleDTO, RoleVO } from './role';
 
 /**
  * 用户返回对象
  */
 interface UserVO {
-  id: number | string;
-  username: string;
-  nickname: string;
-  email: string;
-  mobile: string;
-  sex: number;
-  avatar: string;
-  status: number;
-  roles: RoleVO[];
+  id?: number | string;
+  username?: string;
+  nickname?: string;
+  email?: string;
+  mobile?: string;
+  sex?: number;
+  avatar?: string;
+  status?: number;
+  roles?: RoleVO[];
 }
 
 /** 用户信息 */
 interface UserDTO {
-  id: number | undefined;
-  username: string;
-  nickname: string;
-  email: string;
-  mobile: string;
-  sex: number | undefined;
-  avatar: string;
-  status: number | undefined;
+  id?: number | undefined;
+  username?: string;
+  nickname?: string;
+  email?: string;
+  mobile?: string;
+  sex?: number | undefined;
+  avatar?: string;
+  status?: number | undefined;
+  roles?: RoleDTO[];
 }
 
 /**

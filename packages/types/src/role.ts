@@ -4,27 +4,27 @@ import type { PageQuery } from '@vben-core/typings';
  * 用户返回对象
  */
 interface RoleVO {
-  id: number | undefined;
-  name: string;
-  code: string;
-  status: number;
+  id?: number | undefined;
+  name?: string;
+  code?: string;
+  status?: number;
 }
 
 /** 用户信息 */
 interface RoleDTO {
-  id: number | undefined;
-  name: string;
-  code: string;
-  status: number;
+  id?: number | undefined;
+  name?: string;
+  code?: string;
+  status?: number;
 }
 
 /**
  * 用户查询对象类型
  */
 interface RoleQuery extends PageQuery {
-  name: string;
-  code: string;
-  status: number;
+  name?: string;
+  code?: string;
+  status?: number;
 }
 
 export type { RoleDTO, RoleQuery, RoleVO };

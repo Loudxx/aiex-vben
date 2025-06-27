@@ -1,7 +1,13 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus';
 
-import type { PageData, SelectDTO, UserDTO, UserQuery } from '@vben/types';
+import type {
+  PageData,
+  RoleDTO,
+  SelectDTO,
+  UserDTO,
+  UserQuery,
+} from '@vben/types';
 
 import { onMounted, reactive, ref, toRefs } from 'vue';
 
@@ -28,26 +34,19 @@ import {
   ElTableColumn,
 } from 'element-plus';
 
-import { getUserByIdApi, getUserListApi, saveUserApi } from '#/api';
+import {
+  getRoleListApi,
+  getUserByIdApi,
+  getUserListApi,
+  saveUserApi,
+} from '#/api';
 
-const initFormData: UserDTO = {
-  username: '',
-  nickname: '',
-  mobile: '',
-  email: '',
-  sex: undefined,
-  status: undefined,
-  id: undefined,
-  avatar: '',
-};
+const initFormData: UserDTO = {};
 const initData: PageData<UserDTO, UserQuery> = {
   form: { ...initFormData },
   queryParams: {
     pageNumber: 1,
     pageSize: 10,
-    username: undefined,
-    mobile: undefined,
-    status: undefined,
   },
   rules: {
     username: [
@@ -87,6 +86,7 @@ const statusOptions = ref<SelectDTO[]>([
   { label: '启用', value: '0' },
   { label: '禁用', value: '1' },
 ]);
+const roleOptions = ref<RoleDTO[]>();
 const dateRange = ref<[string, string]>();
 const queryFormRef = ref<FormInstance>();
 const loading = ref(true);
@@ -95,37 +95,10 @@ const addDrawerVisable = ref(false);
 const detailDrawerVisable = ref(false);
 const editDrawerVisable = ref(false);
 const addFormRef = ref<FormInstance>();
-const addFormData = ref<UserDTO>({
-  id: undefined,
-  username: '',
-  nickname: '',
-  email: '',
-  mobile: '',
-  sex: undefined,
-  avatar: '',
-  status: undefined,
-});
+const addFormData = ref<UserDTO>({});
 const editFormRef = ref<FormInstance>();
-const editFormData = ref<UserDTO>({
-  id: undefined,
-  username: '',
-  nickname: '',
-  email: '',
-  mobile: '',
-  sex: undefined,
-  avatar: '',
-  status: undefined,
-});
-const detailFormData = ref<UserDTO>({
-  id: undefined,
-  username: '',
-  nickname: '',
-  email: '',
-  mobile: '',
-  sex: undefined,
-  avatar: '',
-  status: undefined,
-});
+const editFormData = ref<UserDTO>({});
+const detailFormData = ref<UserDTO>({});
 
 /** 查询用户列表 */
 const getList = async () => {
@@ -197,8 +170,19 @@ const handleCurrentChange = () => {
   getList();
 };
 
+const getRoleList = async () => {
+  const res = await getRoleListApi({
+    pageNumber: 1,
+    pageSize: 100,
+  });
+  roleOptions.value = res.tableData;
+};
+
 onMounted(() => {
-  getList(); // 初始化列表数据
+  // 初始化列表数据
+  getList();
+  // 初始化角色数据
+  getRoleList();
 });
 </script>
 <template>
@@ -323,17 +307,18 @@ onMounted(() => {
       </div>
     </ElCard>
     <ElDrawer v-model="addDrawerVisable" title="新增用户" size="50%">
-      <ElCard shadow="never">
-        <template #header>
-          <span>基本信息</span>
-        </template>
-        <ElForm
-          ref="addFormRef"
-          :model="addFormData"
-          :inline="true"
-          :rules="rules"
-          label-width="80"
-        >
+      <ElForm
+        ref="addFormRef"
+        :model="addFormData"
+        :inline="true"
+        :rules="rules"
+        label-width="80"
+      >
+        <ElCard shadow="never" class="mb20">
+          <template #header>
+            <span>基本信息</span>
+          </template>
+
           <ElRow>
             <ElCol :span="12">
               <ElFormItem class="w100" label="用户名" prop="username">
@@ -364,15 +349,35 @@ onMounted(() => {
               </ElFormItem>
             </ElCol>
           </ElRow>
-        </ElForm>
-      </ElCard>
+        </ElCard>
+        <ElCard shadow="never">
+          <template #header>
+            <span>用户角色</span>
+          </template>
+          <ElFormItem class="w100" label="角色" prop="roles">
+            <ElSelect
+              v-model="addFormData.roles"
+              clearable
+              multiple
+              value-key="id"
+            >
+              <ElOption
+                v-for="dict in roleOptions"
+                :key="dict.id"
+                :label="dict.name"
+                :value="dict"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </ElCard>
+      </ElForm>
       <template #footer>
         <ElButton type="primary" @click="add"> 确认 </ElButton>
         <ElButton @click="addDrawerVisable = false"> 取消 </ElButton>
       </template>
     </ElDrawer>
     <ElDrawer v-model="detailDrawerVisable" title="用户详情" size="50%">
-      <ElDescriptions title="基本信息" :column="2" :border="true">
+      <ElDescriptions title="基本信息" :column="2" :border="true" class="mb20">
         <ElDescriptionsItem label="用户名">
           {{ detailFormData.username }}
         </ElDescriptionsItem>
@@ -389,19 +394,25 @@ onMounted(() => {
           {{ detailFormData.email }}
         </ElDescriptionsItem>
       </ElDescriptions>
+      <ElDescriptions title="用户角色" :column="2" :border="true">
+        <ElDescriptionsItem label="角色">
+          {{ detailFormData.roles?.map((item) => item.name)?.join(',') }}
+        </ElDescriptionsItem>
+      </ElDescriptions>
     </ElDrawer>
     <ElDrawer v-model="editDrawerVisable" title="编辑用户" size="50%">
-      <ElCard shadow="never">
-        <template #header>
-          <span>基本信息</span>
-        </template>
-        <ElForm
-          ref="editFormRef"
-          :model="editFormData"
-          :inline="true"
-          :rules="rules"
-          label-width="100"
-        >
+      <ElForm
+        ref="editFormRef"
+        :model="editFormData"
+        :inline="true"
+        :rules="rules"
+        label-width="100"
+      >
+        <ElCard shadow="never" class="mb20">
+          <template #header>
+            <span>基本信息</span>
+          </template>
+
           <ElRow>
             <ElCol :span="12">
               <ElFormItem class="w100" label="用户名" prop="username">
@@ -432,8 +443,28 @@ onMounted(() => {
               </ElFormItem>
             </ElCol>
           </ElRow>
-        </ElForm>
-      </ElCard>
+        </ElCard>
+        <ElCard shadow="never">
+          <template #header>
+            <span>用户角色</span>
+          </template>
+          <ElFormItem class="w100" label="角色" prop="roles">
+            <ElSelect
+              v-model="editFormData.roles"
+              clearable
+              multiple
+              value-key="id"
+            >
+              <ElOption
+                v-for="dict in roleOptions"
+                :key="dict.id"
+                :label="dict.name"
+                :value="dict"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </ElCard>
+      </ElForm>
       <template #footer>
         <ElButton type="primary" @click="edit"> 确认 </ElButton>
         <ElButton @click="editDrawerVisable = false"> 取消 </ElButton>

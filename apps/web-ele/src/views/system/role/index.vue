@@ -31,22 +31,14 @@ import {
   ElTableColumn,
 } from 'element-plus';
 
-import { getRoleByIdApi, getRoleListApi, saveRoleApi } from '#/api/core/role';
+import { getRoleByIdApi, getRoleListApi, saveRoleApi } from '#/api';
 
-const initFormData: RoleDTO = {
-  id: undefined,
-  code: '',
-  name: '',
-  status: '',
-};
+const initFormData: RoleDTO = {};
 const initData: PageData<RoleDTO, RoleQuery> = {
   form: { ...initFormData },
   queryParams: {
     pageNumber: 1,
     pageSize: 10,
-    name: '',
-    code: '',
-    status: '',
   },
   rules: {
     code: [{ required: true, message: '角色编码不能为空', trigger: 'blur' }],
@@ -68,25 +60,10 @@ const addDrawerVisable = ref(false);
 const detailDrawerVisable = ref(false);
 const editDrawerVisable = ref(false);
 const addFormRef = ref<FormInstance>();
-const addFormData = ref<RoleDTO>({
-  id: undefined,
-  code: '',
-  name: '',
-  status: '',
-});
+const addFormData = ref<RoleDTO>({});
 const editFormRef = ref<FormInstance>();
-const editFormData = ref<RoleDTO>({
-  id: undefined,
-  code: '',
-  name: '',
-  status: '',
-});
-const detailFormData = ref<RoleDTO>({
-  id: undefined,
-  code: '',
-  name: '',
-  status: '',
-});
+const editFormData = ref<RoleDTO>({});
+const detailFormData = ref<RoleDTO>({});
 
 /** 查询用户列表 */
 const getList = async () => {
@@ -130,6 +107,8 @@ const showEdit = async (row: RoleDTO) => {
   editFormData.value = res;
   editDrawerVisable.value = true;
 };
+
+const showAuthorize = async () => {};
 
 const add = async () => {
   addFormRef.value?.validate();
@@ -237,6 +216,9 @@ onMounted(() => {
             <ElButton type="text" @click="showEdit(scope.row)"> 编辑 </ElButton>
             <ElButton type="text" @click="showDetail(scope.row)">
               详情
+            </ElButton>
+            <ElButton type="text" @click="showAuthorize(scope.row)">
+              授权
             </ElButton>
           </template>
         </ElTableColumn>

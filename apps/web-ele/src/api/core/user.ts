@@ -23,5 +23,5 @@ export async function saveUserApi(data: UserDTO) {
  * 根据id查询
  */
 export async function getUserByIdApi(params: any) {
-  return requestClient.get<UserDTO>('/system/user/getById', { params });
+  return requestClient.get<UserDTO>(`/system/user/${params?.id}`, {});
 }
