@@ -1,45 +1,48 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus';
-
-import type {
-  PageData,
-  RoleDTO,
-  SelectDTO,
-  UserDTO,
-  UserQuery,
-} from '@vben/types';
+import type { VxeTableGridOptions } from '@vben/plugins/vxe-table';
+import type { PageData, RoleDTO, UserDTO, UserQuery } from '@vben/types';
 
 import { onMounted, reactive, ref, toRefs } from 'vue';
 
 import { Page } from '@vben/common-ui';
+import { useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
-import {
-  ElButton,
-  ElCard,
-  ElCol,
-  ElDatePicker,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElDrawer,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElOption,
-  ElPagination,
-  ElRadio,
-  ElRadioGroup,
-  ElRow,
-  ElSelect,
-  ElTable,
-  ElTableColumn,
-} from 'element-plus';
+import { getRoleListApi, getUserListApi } from '#/api';
 
-import {
-  getRoleListApi,
-  getUserByIdApi,
-  getUserListApi,
-  saveUserApi,
-} from '#/api';
+import { useGridColumns, useGridFormSchema } from './data';
+
+const [Grid] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          return await getUserListApi({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+    },
+    toolbarConfig: {
+      refresh: { code: 'query' },
+      search: true,
+    },
+  } as VxeTableGridOptions<UserDTO>,
+  gridEvents: {
+    // checkboxAll: handleRowCheckboxChange,
+    // checkboxChange: handleRowCheckboxChange,
+  },
+});
 
 const initFormData: UserDTO = {};
 const initData: PageData<UserDTO, UserQuery> = {
@@ -80,25 +83,12 @@ const initData: PageData<UserDTO, UserQuery> = {
   },
 };
 const data = reactive<PageData<UserDTO, UserQuery>>(initData);
-const { queryParams, rules } = toRefs<PageData<UserDTO, UserQuery>>(data);
+const { queryParams } = toRefs<PageData<UserDTO, UserQuery>>(data);
 const userList = ref<UserDTO[]>();
-const statusOptions = ref<SelectDTO[]>([
-  { label: '启用', value: '0' },
-  { label: '禁用', value: '1' },
-]);
 const roleOptions = ref<RoleDTO[]>();
 const dateRange = ref<[string, string]>();
-const queryFormRef = ref<FormInstance>();
 const loading = ref(true);
 const total = ref(0);
-const addDrawerVisable = ref(false);
-const detailDrawerVisable = ref(false);
-const editDrawerVisable = ref(false);
-const addFormRef = ref<FormInstance>();
-const addFormData = ref<UserDTO>({});
-const editFormRef = ref<FormInstance>();
-const editFormData = ref<UserDTO>({});
-const detailFormData = ref<UserDTO>({});
 
 /** 查询用户列表 */
 const getList = async () => {
@@ -111,63 +101,6 @@ const getList = async () => {
   loading.value = false;
   userList.value = res.tableData;
   total.value = res.count;
-};
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.value.pageNumber = 1;
-  getList();
-};
-/** 重置按钮操作 */
-const resetQuery = () => {
-  dateRange.value = ['', ''];
-  queryFormRef.value?.resetFields();
-  queryParams.value.pageNumber = 1;
-  handleQuery();
-};
-
-const showAdd = () => {
-  addDrawerVisable.value = true;
-};
-
-const showDetail = async (row: UserDTO) => {
-  const res = await getUserByIdApi({
-    id: row.id,
-  });
-  detailFormData.value = res;
-  detailDrawerVisable.value = true;
-};
-
-const showEdit = async (row: UserDTO) => {
-  const res = await getUserByIdApi({
-    id: row.id,
-  });
-  editFormData.value = res;
-  editDrawerVisable.value = true;
-};
-
-const add = async () => {
-  addFormRef.value?.validate();
-  await saveUserApi({
-    ...addFormData.value,
-  });
-  addDrawerVisable.value = false;
-  getList();
-};
-
-const edit = async () => {
-  editFormRef.value?.validate();
-  await saveUserApi({
-    ...editFormData.value,
-  });
-  editDrawerVisable.value = false;
-  getList();
-};
-
-const handleSizeChange = () => {
-  getList();
-};
-const handleCurrentChange = () => {
-  getList();
 };
 
 const getRoleList = async () => {
@@ -186,8 +119,83 @@ onMounted(() => {
 });
 </script>
 <template>
-  <Page>
-    <ElCard shadow="never" class="mb20">
+  <Page auto-content-height>
+    <Grid table-title="用户列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            // {
+            //   label: $t('ui.actionTitle.create', ['用户']),
+            //   type: 'primary',
+            //   icon: ACTION_ICON.ADD,
+            //   auth: ['system:user:create'],
+            //   onClick: onCreate,
+            // },
+            // {
+            //   label: $t('ui.actionTitle.export'),
+            //   type: 'primary',
+            //   icon: ACTION_ICON.DOWNLOAD,
+            //   auth: ['system:user:export'],
+            //   onClick: onExport,
+            // },
+            // {
+            //   label: $t('ui.actionTitle.import', ['用户']),
+            //   type: 'primary',
+            //   icon: ACTION_ICON.UPLOAD,
+            //   auth: ['system:user:import'],
+            //   onClick: onImport,
+            // },
+            // {
+            //   label: $t('ui.actionTitle.deleteBatch'),
+            //   type: 'danger',
+            //   icon: ACTION_ICON.DELETE,
+            //   disabled: isEmpty(checkedIds),
+            //   auth: ['system:user:delete'],
+            //   onClick: onDeleteBatch,
+            // },
+          ]"
+        />
+      </template>
+      <template #actions="">
+        <TableAction
+          :actions="[
+            // {
+            //   label: $t('common.edit'),
+            //   type: 'text',
+            //   icon: ACTION_ICON.EDIT,
+            //   auth: ['system:user:update'],
+            //   onClick: onEdit.bind(null, row),
+            // },
+            // {
+            //   label: $t('common.delete'),
+            //   type: 'danger',
+            //   text: true,
+            //   icon: ACTION_ICON.DELETE,
+            //   auth: ['system:user:delete'],
+            //   popConfirm: {
+            //     title: $t('ui.actionMessage.deleteConfirm', [row.name]),
+            //     confirm: onDelete.bind(null, row),
+            //   },
+            // },
+          ]"
+          :drop-down-actions="[
+            // {
+            //   label: '分配角色',
+            //   type: 'text',
+            //   auth: ['system:permission:assign-user-role'],
+            //   onClick: onAssignRole.bind(null, row),
+            // },
+            // {
+            //   label: '重置密码',
+            //   type: 'text',
+            //   auth: ['system:user:update-password'],
+            //   onClick: onResetPassword.bind(null, row),
+            // },
+          ]"
+        />
+      </template>
+    </Grid>
+    <!-- <ElCard shadow="never" class="mb20">
       <ElForm
         ref="queryFormRef"
         :model="queryParams"
@@ -469,6 +477,6 @@ onMounted(() => {
         <ElButton type="primary" @click="edit"> 确认 </ElButton>
         <ElButton @click="editDrawerVisable = false"> 取消 </ElButton>
       </template>
-    </ElDrawer>
+    </ElDrawer> -->
   </Page>
 </template>
