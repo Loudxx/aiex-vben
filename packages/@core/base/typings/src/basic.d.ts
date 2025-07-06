@@ -33,9 +33,9 @@ interface PageQuery {
  */
 interface PageResult<T> {
   count: number;
+  list: T[];
   pageNumber: number;
   pageSize: number;
-  tableData: T;
 }
 
 /**

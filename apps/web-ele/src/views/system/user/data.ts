@@ -1,5 +1,3 @@
-import type { UserDTO } from '@vben/types';
-
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
@@ -7,7 +5,7 @@ import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
 import { getRoleByIdApi } from '#/api';
-import { CommonStatusEnum, getRangePickerDefaultProps } from '#/utils';
+import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -230,25 +228,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
         allowClear: true,
       },
     },
-    {
-      fieldName: 'createTime',
-      label: '创建时间',
-      component: 'RangePicker',
-      componentProps: {
-        ...getRangePickerDefaultProps(),
-        allowClear: true,
-      },
-    },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns<T = UserDTO>(
-  onStatusChange?: (
-    newStatus: number,
-    row: T,
-  ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
@@ -270,11 +254,6 @@ export function useGridColumns<T = UserDTO>(
       minWidth: 120,
     },
     {
-      field: 'deptName',
-      title: '部门',
-      minWidth: 120,
-    },
-    {
       field: 'mobile',
       title: '手机号码',
       minWidth: 120,
@@ -284,14 +263,6 @@ export function useGridColumns<T = UserDTO>(
       title: '状态',
       minWidth: 100,
       align: 'center',
-      cellRender: {
-        attrs: { beforeChange: onStatusChange },
-        name: 'CellSwitch',
-        props: {
-          checkedValue: CommonStatusEnum.ENABLE,
-          unCheckedValue: CommonStatusEnum.DISABLE,
-        },
-      },
     },
     {
       field: 'createTime',

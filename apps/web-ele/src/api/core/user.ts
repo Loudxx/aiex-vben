@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
  * 获取用户信息
  */
 export async function getUserListApi(data: UserQuery) {
-  return requestClient.post<PageResult<UserDTO[]>>(
+  return requestClient.post<PageResult<UserDTO>>(
     '/system/user/pageByQuery',
     data,
   );
