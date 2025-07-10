@@ -36,17 +36,22 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: { code: 'query' },
       search: true,
-      slots: {
-        buttons: 'toolbarButtons',
-      },
+      buttons: [
+        { name: '新增', code: 'myAdd', status: 'primary' },
+        { name: '删除', code: 'myDel', status: 'error' },
+        { name: '保存', code: 'mySave', status: 'success' },
+      ],
+      tools: [
+        { name: '新增', code: 'add', status: 'primary' },
+        { name: '删除', code: 'del', status: 'error' },
+        { name: '保存', code: 'save', status: 'success' },
+      ],
     },
   } as VxeTableGridOptions<UserDTO>,
 });
 </script>
 <template>
   <Page auto-content-height>
-    <Grid table-title="用户列表">
-      <template #toolbar-tools> </template>
-    </Grid>
+    <Grid />
   </Page>
 </template>
