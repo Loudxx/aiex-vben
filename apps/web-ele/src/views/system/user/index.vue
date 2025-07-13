@@ -1,14 +1,18 @@
 <script lang="ts" setup>
 import type { UserDTO } from '@vben/types';
 
-import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  VxeGridListeners,
+  VxeTableGridOptions,
+} from '#/adapter/vxe-table';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getUserListApi } from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import formDrawer from './modules/form-drawer.vue';
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
@@ -36,22 +40,40 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: { code: 'query' },
       search: true,
-      buttons: [
-        { name: '新增', code: 'myAdd', status: 'primary' },
-        { name: '删除', code: 'myDel', status: 'error' },
-        { name: '保存', code: 'mySave', status: 'success' },
-      ],
       tools: [
         { name: '新增', code: 'add', status: 'primary' },
         { name: '删除', code: 'del', status: 'error' },
-        { name: '保存', code: 'save', status: 'success' },
       ],
     },
   } as VxeTableGridOptions<UserDTO>,
+  gridEvents: {
+    toolbarToolClick: ({ code }) => {
+      switch (code) {
+        case 'add': {
+          showAdd();
+          break;
+        }
+        case 'del': {
+          showDel();
+          break;
+        }
+      }
+    },
+  } as VxeGridListeners,
 });
+
+const [FormDrawer, formDrawerApi] = useVbenDrawer({
+  connectedComponent: formDrawer,
+});
+
+const showAdd = () => {
+  formDrawerApi.open();
+};
+const showDel = () => {};
 </script>
 <template>
   <Page auto-content-height>
-    <Grid />
+    <FormDrawer />
+    <Grid table-title="用户列表" />
   </Page>
 </template>

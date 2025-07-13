@@ -5,8 +5,15 @@ import { requestClient } from '#/api/request';
 /**
  * 获取用户所有菜单
  */
-export async function getMenuListApi(data: MenuQuery) {
+export async function getMenuTreeListApi(data: MenuQuery) {
   return requestClient.post<MenuDTO[]>('/system//menu/listTreeByQuery', data);
+}
+
+/**
+ * 获取用户所有菜单
+ */
+export async function getMenuListApi(data: MenuQuery) {
+  return requestClient.post<MenuDTO[]>('/system//menu/listByQuery', data);
 }
 
 /**

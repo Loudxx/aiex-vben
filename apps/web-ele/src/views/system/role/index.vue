@@ -1,13 +1,14 @@
-<script setup lang="ts">
-import type { VxeTableGridOptions } from '@vben/plugins/vxe-table';
+<script lang="ts" setup>
 import type { UserDTO } from '@vben/types';
 
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+
 import { Page } from '@vben/common-ui';
-import { useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
-import { getUserListApi } from '#/api';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getRoleListApi } from '#/api';
 
-import { useGridColumns, useGridFormSchema } from '../user/data';
+import { useGridColumns, useGridFormSchema } from './data';
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
@@ -20,12 +21,12 @@ const [Grid] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          const res = await getUserListApi({
+          const res = await getRoleListApi({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
           });
-          return res.list;
+          return res;
         },
       },
     },
@@ -35,15 +36,16 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: { code: 'query' },
       search: true,
+      tools: [
+        { name: '新增', code: 'add', status: 'primary' },
+        { name: '删除', code: 'del', status: 'error' },
+      ],
     },
   } as VxeTableGridOptions<UserDTO>,
 });
 </script>
-
 <template>
   <Page auto-content-height>
-    <Grid table-title="用户列表" />
+    <Grid table-title="角色列表" />
   </Page>
 </template>
-
-<style lang="scss" scoped></style>
