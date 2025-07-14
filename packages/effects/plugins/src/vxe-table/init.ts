@@ -8,6 +8,7 @@ import { useVbenForm } from '@vben-core/form-ui';
 
 import {
   VxeButton,
+  VxeButtonGroup,
   VxeCheckbox,
 
   // VxeFormGather,
@@ -72,7 +73,7 @@ export function initVxeTable() {
   VxeUI.component(VxeToolbar);
 
   VxeUI.component(VxeButton);
-  // VxeUI.component(VxeButtonGroup);
+  VxeUI.component(VxeButtonGroup);
   VxeUI.component(VxeCheckbox);
   // VxeUI.component(VxeCheckboxGroup);
   VxeUI.component(createVirtualComponent('VxeForm'));

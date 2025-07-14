@@ -25,16 +25,6 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
     },
     {
-      label: '用户密码',
-      fieldName: 'password',
-      component: 'InputPassword',
-      rules: 'required',
-      dependencies: {
-        triggerFields: ['id'],
-        show: (values) => !values.id,
-      },
-    },
-    {
       fieldName: 'nickname',
       label: '用户昵称',
       component: 'Input',
@@ -72,11 +62,6 @@ export function useFormSchema(): VbenFormSchema[] {
         optionType: 'button',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
-    },
-    {
-      fieldName: 'remark',
-      label: '备注',
-      component: 'Textarea',
     },
   ];
 }
@@ -274,7 +259,20 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '操作',
       width: 180,
       fixed: 'right',
-      slots: { default: 'actions' },
+      cellRender: {
+        name: 'VxeButtonGroup',
+        props: {
+          mode: 'text',
+        },
+        options: [
+          { content: '编辑', name: 'edit' },
+          { content: '查看', name: 'view' },
+          { content: '删除', status: 'error', name: 'del' },
+        ],
+        // events: {
+        //   click(cellParams, params) {},
+        // },
+      },
     },
   ];
 }
