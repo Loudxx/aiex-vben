@@ -64,6 +64,20 @@ setupVbenVxeTable({
       },
     });
 
+    vxeUI.renderer.add('CellButtonGroup', {
+      renderTableDefault(renderOpts) {
+        const { props, options } = renderOpts;
+        const buttongGroup = options?.map((item) => {
+          return h(
+            ElButton,
+            { size: 'small', text: true, type: 'primary', ...props },
+            { default: () => item.content },
+          );
+        });
+        return h('div', buttongGroup);
+      },
+    });
+
     // 这里可以自行扩展 vxe-table 的全局配置，比如自定义格式化
     // vxeUI.formats.add
   },

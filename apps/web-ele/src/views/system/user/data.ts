@@ -260,18 +260,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       width: 180,
       fixed: 'right',
       cellRender: {
-        name: 'VxeButtonGroup',
+        name: 'CellButtonGroup',
         props: {
           mode: 'text',
+          text: '编辑',
         },
         options: [
           { content: '编辑', name: 'edit' },
           { content: '查看', name: 'view' },
           { content: '删除', status: 'error', name: 'del' },
         ],
-        // events: {
-        //   click(cellParams, params) {},
-        // },
+        events: {
+          click() {},
+        },
       },
     },
   ];
