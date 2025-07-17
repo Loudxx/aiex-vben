@@ -59,6 +59,18 @@ const [Grid] = useVbenVxeGrid({
         }
       }
     },
+    // custom: ({ code }) => {
+    //   switch (code) {
+    //     case 'del': {
+    //       showDel();
+    //       break;
+    //     }
+    //     case 'edit': {
+    //       showEdit();
+    //       break;
+    //     }
+    //   }
+    // },
   } as VxeGridListeners,
 });
 
@@ -70,6 +82,10 @@ const showAdd = () => {
   formDrawerApi.open();
 };
 const showDel = () => {};
+
+// const showEdit = () => {
+//   formDrawerApi.open();s
+// };
 </script>
 <template>
   <Page auto-content-height>
