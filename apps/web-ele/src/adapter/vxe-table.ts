@@ -66,8 +66,7 @@ setupVbenVxeTable({
 
     vxeUI.renderer.add('CellButtonGroup', {
       renderTableDefault(renderOpts, params) {
-        const { props, options } = renderOpts;
-        const { $grid } = params;
+        const { props, options, events } = renderOpts;
         const buttongGroup = options?.map((item) => {
           return h(
             ElButton,
@@ -76,8 +75,8 @@ setupVbenVxeTable({
               link: true,
               type: 'primary',
               ...props,
-              onClick: (events) => {
-                $grid?.dispatchEvent('custom', { code: item.name }, events);
+              onClick: () => {
+                events?.onClick?.(params, { ...item });
               },
             },
             { default: () => item.content },

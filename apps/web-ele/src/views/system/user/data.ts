@@ -217,7 +217,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(
+  showForm?: () => void,
+): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
@@ -263,11 +265,17 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         name: 'CellButtonGroup',
         props: {},
         options: [
-          { content: '编辑', name: 'edit' },
-          { content: '查看', name: 'view' },
-          { content: '删除', status: 'error', name: 'del' },
+          { content: '编辑', name: 'edit', code: '' },
+          { content: '查看', name: 'view', code: '' },
+          { content: '删除', status: 'error', name: 'del', code: '' },
         ],
-        events: {},
+        events: {
+          onClick: (_params, { name }) => {
+            if (name === 'edit' || name === 'view') {
+              showForm?.();
+            }
+          },
+        },
       },
     },
   ];
