@@ -265,15 +265,19 @@ export function useGridColumns(
         name: 'CellButtonGroup',
         props: {},
         options: [
-          { content: '编辑', name: 'edit', code: '' },
-          { content: '查看', name: 'view', code: '' },
-          { content: '删除', status: 'error', name: 'del', code: '' },
+          { content: '编辑', name: 'edit', code: 'onEdit' },
+          { content: '查看', name: 'view', code: 'onShow' },
+          { content: '删除', status: 'error', name: 'del', code: 'onDel' },
         ],
         events: {
-          onClick: (_params, { name }) => {
-            if (name === 'edit' || name === 'view') {
-              showForm?.();
-            }
+          onEdit: (_params) => {
+            showForm?.();
+          },
+          onShow: (_params) => {
+            showForm?.();
+          },
+          onDel: (_params) => {
+            showForm?.();
           },
         },
       },

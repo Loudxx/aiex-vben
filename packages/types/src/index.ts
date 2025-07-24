@@ -1,3 +1,4 @@
+export type * from './common';
 export type * from './menu';
 export type * from './role';
 export type * from './user';
