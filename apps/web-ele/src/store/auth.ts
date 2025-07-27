@@ -12,9 +12,12 @@ import { defineStore } from 'pinia';
 import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
 import { $t } from '#/locales';
 
+import { useCommonStore } from './common';
+
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();
   const userStore = useUserStore();
+  const commonStore = useCommonStore();
   const router = useRouter();
 
   const loginLoading = ref(false);
@@ -43,6 +46,7 @@ export const useAuthStore = defineStore('auth', () => {
         const [fetchUserInfoResult, accessCodes] = await Promise.all([
           fetchUserInfo(),
           getAccessCodesApi(),
+          commonStore.getAllDict(),
         ]);
 
         userInfo = fetchUserInfoResult;

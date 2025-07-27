@@ -1,3 +1,5 @@
+import type { DictVO } from '@vben/types';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
@@ -8,7 +10,10 @@ import { getRoleByIdApi } from '#/api';
 import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(
+  getSexOptions: () => DictVO[] | undefined,
+  getUserStatusOptions: () => DictVO[] | undefined,
+): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -46,6 +51,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用户性别',
       component: 'RadioGroup',
       componentProps: {
+        options: getSexOptions(),
         // options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
         buttonStyle: 'solid',
         optionType: 'button',
@@ -57,6 +63,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用户状态',
       component: 'RadioGroup',
       componentProps: {
+        options: getUserStatusOptions(),
         // options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
         buttonStyle: 'solid',
         optionType: 'button',
