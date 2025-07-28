@@ -14,25 +14,38 @@ import { getUserListApi } from '#/api';
 import { useGridColumns, useGridFormSchema } from './data';
 import formDrawer from './modules/form-drawer.vue';
 
-const showForm = () => {
-  formDrawerApi.open();
-};
-
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: formDrawer,
+  header: true,
+  closable: true,
+  onCancel() {
+    formDrawerApi.setState({ isOpen: false });
+  },
+  onConfirm() {
+    saveUser();
+  },
 });
 
 const showAdd = () => {
   formDrawerApi.open();
 };
+
+const showForm = () => {
+  formDrawerApi.open();
+};
+
 const showDel = () => {};
+
+const onStatusChange = () => {};
+
+const saveUser = () => {};
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: useGridColumns(showForm),
+    columns: useGridColumns(showForm, onStatusChange),
     height: 'auto',
     keepSource: true,
     proxyConfig: {

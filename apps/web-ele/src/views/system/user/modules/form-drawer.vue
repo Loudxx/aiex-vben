@@ -11,11 +11,11 @@ const [FormDrawer] = useVbenDrawer({});
 const { getDictByName } = useCommonStore();
 
 const getSexOptions = () => {
-  return getDictByName('system.SexEnum');
+  return getDictByName('system.Sex');
 };
 
 const getUserStatusOptions = () => {
-  return getDictByName('system.UserStatusEnum');
+  return getDictByName('system.UserStatus');
 };
 
 const [Form] = useVbenForm({

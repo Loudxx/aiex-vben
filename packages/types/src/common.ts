@@ -3,7 +3,7 @@
  */
 interface DictVO {
   label?: string;
-  value?: string;
+  value?: number;
 }
 
 export type { DictVO };
