@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
-import { getRoleByIdApi } from '#/api';
+import { getRoleByIdApi, getRoleListApi } from '#/api';
 import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
@@ -65,6 +65,18 @@ export function useFormSchema(
         optionType: 'button',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
+    },
+    {
+      fieldName: 'roleIds',
+      label: '角色',
+      component: 'ApiSelect',
+      componentProps: {
+        api: getRoleListApi,
+        labelField: 'name',
+        valueField: 'id',
+        mode: 'multiple',
+        placeholder: '请选择角色',
+      },
     },
   ];
 }

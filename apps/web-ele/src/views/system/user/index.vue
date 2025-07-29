@@ -16,14 +16,6 @@ import formDrawer from './modules/form-drawer.vue';
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: formDrawer,
-  header: true,
-  closable: true,
-  onCancel() {
-    formDrawerApi.setState({ isOpen: false });
-  },
-  onConfirm() {
-    saveUser();
-  },
 });
 
 const showAdd = () => {
@@ -37,8 +29,6 @@ const showForm = () => {
 const showDel = () => {};
 
 const onStatusChange = () => {};
-
-const saveUser = () => {};
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
