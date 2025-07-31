@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UserVO } from '@vben/types';
+import type { Recordable, UserDTO, UserVO } from '@vben/types';
 
 import { computed, ref } from 'vue';
 
@@ -61,7 +61,7 @@ const getDrawerTitle = computed(() => {
   return formData.value?.id ? '编辑用户' : '新增用户';
 });
 
-const saveUser = (user) => {
+const saveUser = (user: Recordable<any> | UserDTO) => {
   return saveUserApi(user);
 };
 </script>

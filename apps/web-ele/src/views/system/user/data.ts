@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
-import { getRoleByIdApi, getRoleListApi } from '#/api';
+import { getRoleByIdApi } from '#/api';
 import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
@@ -66,18 +66,18 @@ export function useFormSchema(
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
-    {
-      fieldName: 'roleIds',
-      label: '角色',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getRoleListApi,
-        labelField: 'name',
-        valueField: 'id',
-        mode: 'multiple',
-        placeholder: '请选择角色',
-      },
-    },
+    // {
+    //   fieldName: 'roleIds',
+    //   label: '角色',
+    //   component: 'ApiSelect',
+    //   componentProps: {
+    //     api: getRoleListApi,
+    //     labelField: 'name',
+    //     valueField: 'id',
+    //     mode: 'multiple',
+    //     placeholder: '请选择角色',
+    //   },
+    // },
   ];
 }
 
@@ -283,12 +283,18 @@ export function useGridColumns(
     },
     {
       title: '操作',
-      width: 180,
+      width: 300,
       fixed: 'right',
       cellRender: {
         name: 'CellButtonGroup',
         props: {},
         options: [
+          { content: '分配角色', name: 'gentRole', code: 'onGentRole' },
+          {
+            content: '重置密码',
+            name: 'resetPassword',
+            code: 'onResetPassword',
+          },
           { content: '编辑', name: 'edit', code: 'onEdit' },
           { content: '查看', name: 'view', code: 'onShow' },
           { content: '删除', status: 'error', name: 'del', code: 'onDel' },

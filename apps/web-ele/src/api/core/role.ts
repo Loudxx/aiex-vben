@@ -5,11 +5,18 @@ import { requestClient } from '#/api/request';
 /**
  * 获取用户信息
  */
-export async function getRoleListApi(data: PageQuery) {
+export async function pageRoleListApi(data: PageQuery) {
   return requestClient.post<PageResult<RoleDTO[]>>(
     '/system/role/pageByQuery',
     data,
   );
+}
+
+/**
+ * 获取用户信息
+ */
+export async function getRoleListApi(data: PageQuery) {
+  return requestClient.post<RoleDTO[]>('/system/role/listByQuery', data);
 }
 
 /**

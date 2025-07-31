@@ -77,7 +77,7 @@ setupVbenVxeTable({
               type: 'primary',
               ...props,
               onClick: () => {
-                events?.onClick?.(params, { ...item });
+                events?.[item.code]?.(params, { ...item });
               },
             },
             { default: () => item.content },

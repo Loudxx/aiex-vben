@@ -22,8 +22,8 @@ const showAdd = () => {
   formDrawerApi.open();
 };
 
-const showForm = () => {
-  formDrawerApi.open();
+const showForm = (row) => {
+  formDrawerApi.setData(row).open();
 };
 
 const showDel = () => {};

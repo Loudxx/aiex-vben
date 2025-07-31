@@ -6,7 +6,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getRoleListApi } from '#/api';
+import { pageRoleListApi } from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
@@ -21,7 +21,7 @@ const [Grid] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          const res = await getRoleListApi({
+          const res = await pageRoleListApi({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
