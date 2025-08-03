@@ -1,6 +1,5 @@
 import { h } from 'vue';
 
-import { $t } from '@vben/locales';
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
 
 import { ElButton, ElImage, ElSwitch } from 'element-plus';
@@ -93,14 +92,15 @@ setupVbenVxeTable({
       renderTableDefault({ attrs, props }, { column, row }) {
         const loadingKey = `__loading_${column.field}`;
         const finallyProps = {
-          checkedChildren: $t('common.enabled'),
-          checkedValue: 1,
-          unCheckedChildren: $t('common.disabled'),
-          unCheckedValue: 0,
+          activeText: '启用',
+          inactiveText: '禁用',
+          activeValue: 1,
+          inactiveValue: 0,
           ...props,
-          checked: row[column.field],
+          modelValue: row[column.field],
           loading: row[loadingKey] ?? false,
-          'onUpdate:checked': onChange,
+          'onUpdate:modelValue': onChange,
+          inlinePrompt: true,
         };
 
         async function onChange(newVal: any) {

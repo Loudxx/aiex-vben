@@ -25,3 +25,21 @@ export async function saveUserApi(data: UserDTO) {
 export async function getUserByIdApi(params: any) {
   return requestClient.get<UserDTO>(`/system/user/${params?.id}`, {});
 }
+
+/**
+ * 根据id删除
+ */
+export async function deleteUserByIdApi(params: any) {
+  return requestClient.delete(`/system/user/${params?.ids}`, {});
+}
+
+/**
+ * 根据id查询
+ */
+export async function resetPasswordApi(params: any) {
+  return requestClient.put<UserDTO>(
+    `/system/user/resetPassWord`,
+    {},
+    { params: { ...params } },
+  );
+}

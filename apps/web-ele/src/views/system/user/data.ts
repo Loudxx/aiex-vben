@@ -233,8 +233,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 
 /** 列表的字段 */
 export function useGridColumns(
-  showForm?: () => void,
-  onStatusChange?: () => void,
+  showForm?: (params: any) => void,
+  onStatusChange?: (params: any) => any,
+  onDel?: (id: number) => void,
+  showGenRole?: (id: number, name: string) => void,
+  showResetPassword?: (id: number) => void,
 ): VxeTableGridOptions['columns'] {
   return [
     {
@@ -300,14 +303,20 @@ export function useGridColumns(
           { content: '删除', status: 'error', name: 'del', code: 'onDel' },
         ],
         events: {
-          onEdit: (_params) => {
-            showForm?.();
+          onEdit: (params) => {
+            showForm?.(params);
           },
-          onShow: (_params) => {
-            showForm?.();
+          onShow: (params) => {
+            showForm?.(params);
           },
-          onDel: (_params) => {
-            showForm?.();
+          onDel: (params) => {
+            onDel?.(params?.row?.id);
+          },
+          onGentRole: (params) => {
+            showGenRole?.(params?.row?.id, params?.row?.name);
+          },
+          onResetPassword: (params) => {
+            showResetPassword?.(params?.row?.id);
           },
         },
       },
