@@ -1,19 +1,14 @@
 <script setup lang="ts">
-import type { Recordable, UserDTO, UserVO } from '@vben/types';
-
-import { computed, ref } from 'vue';
+import type { UserVO } from '@vben/types';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
+import { ElMessage } from 'element-plus';
+
 import { useVbenForm } from '#/adapter/form';
-import { saveUserApi } from '#/api';
-import { useCommonStore } from '#/store';
+import { genUserRoleApi, getRoleListApi, getUserByIdApi } from '#/api';
 
-import { useFormSchema } from '../data';
-
-const emits = defineEmits(['success']);
-
-const formData = ref<UserVO>();
+import { useAssignRoleFormSchema } from '../data';
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   async onConfirm() {
@@ -21,53 +16,40 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
     if (!valid) return;
     const values = await formApi.getValues();
     formDrawerApi.lock();
-    saveUser(values)
+    genUserRoleApi(values)
       .then(() => {
-        emits('success');
         formDrawerApi.close();
+        ElMessage.success('分配角色成功');
       })
       .catch(() => {
         formDrawerApi.unlock();
       });
   },
-  onOpenChange(isOpen) {
+  async onOpenChange(isOpen) {
     if (isOpen) {
       const data = formDrawerApi.getData<UserVO>();
       formApi.resetForm();
       if (data) {
-        formData.value = data;
-        formApi.setValues(data);
+        const user = await getUserByIdApi({ id: data.id });
+        const roleIds = user.roles?.map((item) => item.id);
+        await formApi.setValues({
+          id: user.id,
+          username: user.username,
+          roleIds,
+        });
       }
     }
   },
 });
 
-const { getDictByName } = useCommonStore();
-
-const getSexOptions = () => {
-  return getDictByName('system.Sex');
-};
-
-const getUserStatusOptions = () => {
-  return getDictByName('system.UserStatus');
-};
-
 const [Form, formApi] = useVbenForm({
-  schema: useFormSchema(getSexOptions, getUserStatusOptions),
+  schema: useAssignRoleFormSchema(getRoleListApi),
   showDefaultActions: false,
 });
-
-const getDrawerTitle = computed(() => {
-  return formData.value?.id ? '编辑用户' : '新增用户';
-});
-
-const saveUser = (user: Recordable<any> | UserDTO) => {
-  return saveUserApi(user);
-};
 </script>
 
 <template>
-  <FormDrawer :title="getDrawerTitle">
+  <FormDrawer title="分配角色">
     <Form />
   </FormDrawer>
 </template>

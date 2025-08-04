@@ -11,7 +11,12 @@ import { Page, useVbenDrawer } from '@vben/common-ui';
 import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteUserByIdApi, getUserListApi, resetPasswordApi } from '#/api';
+import {
+  deleteUserByIdApi,
+  getUserListApi,
+  resetUserPasswordApi,
+  updateUserStatusApi,
+} from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import formDrawer from './modules/form-drawer.vue';
@@ -45,7 +50,7 @@ const showResetPassword = (id: Number) => {
     type: 'warning',
   })
     .then(async () => {
-      await resetPasswordApi({ id });
+      await resetUserPasswordApi({ id });
       gridApi.query();
       ElMessage({
         type: 'success',
@@ -106,7 +111,9 @@ const onBatchDel = () => {
     });
 };
 
-const onStatusChange = () => {};
+const onStatusChange = async (newVal: Number, row: UserVO) => {
+  await updateUserStatusApi({ userId: row.id, status: newVal });
+};
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {

@@ -94,8 +94,8 @@ setupVbenVxeTable({
         const finallyProps = {
           activeText: '启用',
           inactiveText: '禁用',
-          activeValue: 1,
-          inactiveValue: 0,
+          activeValue: 0,
+          inactiveValue: 1,
           ...props,
           modelValue: row[column.field],
           loading: row[loadingKey] ?? false,

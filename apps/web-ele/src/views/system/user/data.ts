@@ -1,10 +1,11 @@
+import type { PageQuery, RoleDTO, UserVO } from '@vben/types';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
-import { getRoleByIdApi } from '#/api';
 import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
@@ -142,7 +143,9 @@ export function useResetPasswordFormSchema(): VbenFormSchema[] {
 }
 
 /** 分配角色的表单 */
-export function useAssignRoleFormSchema(): VbenFormSchema[] {
+export function useAssignRoleFormSchema(
+  getRoleListApi: (data: PageQuery) => Promise<RoleDTO[]>,
+): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -161,22 +164,14 @@ export function useAssignRoleFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      fieldName: 'nickname',
-      label: '用户昵称',
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-      },
-    },
-    {
       fieldName: 'roleIds',
       label: '角色',
       component: 'ApiSelect',
       componentProps: {
-        api: getRoleByIdApi,
+        api: getRoleListApi,
         labelField: 'name',
         valueField: 'id',
-        mode: 'multiple',
+        multiple: true,
         placeholder: '请选择角色',
       },
     },
@@ -234,7 +229,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   showForm?: (params: any) => void,
-  onStatusChange?: (params: any) => any,
+  onStatusChange?: (newVal: number, row: UserVO) => any,
   onDel?: (id: number) => void,
   showGenRole?: (id: number, name: string) => void,
   showResetPassword?: (id: number) => void,

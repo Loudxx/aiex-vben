@@ -42,4 +42,13 @@ interface UserQuery extends PageQuery {
   createTimeEnd?: string;
 }
 
-export type { UserDTO, UserQuery, UserVO };
+/**
+ * 用户返回对象
+ */
+interface GenUserVO {
+  id?: number | string;
+  username?: string;
+  roleIds?: (number | undefined)[];
+}
+
+export type { GenUserVO, UserDTO, UserQuery, UserVO };

@@ -34,12 +34,26 @@ export async function deleteUserByIdApi(params: any) {
 }
 
 /**
- * 根据id查询
+ * 重置密码
  */
-export async function resetPasswordApi(params: any) {
+export async function resetUserPasswordApi(params: any) {
   return requestClient.put<UserDTO>(
     `/system/user/resetPassWord`,
     {},
     { params: { ...params } },
   );
+}
+
+/**
+ * 修改状态
+ */
+export async function updateUserStatusApi(data: any) {
+  return requestClient.put(`/system/user/updateStatus`, { ...data });
+}
+
+/**
+ * 分配角色
+ */
+export async function genUserRoleApi(data: any) {
+  return requestClient.put(`/system/user/genRole`, { ...data });
 }

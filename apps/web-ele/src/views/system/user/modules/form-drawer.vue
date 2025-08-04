@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { Recordable, UserDTO, UserVO } from '@vben/types';
+import type { UserVO } from '@vben/types';
 
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+
+import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveUserApi } from '#/api';
 import { useCommonStore } from '#/store';
 
 import { useFormSchema } from '../data';
-
-const emits = defineEmits(['success']);
 
 const formData = ref<UserVO>();
 
@@ -21,9 +21,9 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
     if (!valid) return;
     const values = await formApi.getValues();
     formDrawerApi.lock();
-    saveUser(values)
+    saveUserApi(values)
       .then(() => {
-        emits('success');
+        ElMessage.success('保存成功');
         formDrawerApi.close();
       })
       .catch(() => {
@@ -60,10 +60,6 @@ const [Form, formApi] = useVbenForm({
 const getDrawerTitle = computed(() => {
   return formData.value?.id ? '编辑用户' : '新增用户';
 });
-
-const saveUser = (user: Recordable<any> | UserDTO) => {
-  return saveUserApi(user);
-};
 </script>
 
 <template>
