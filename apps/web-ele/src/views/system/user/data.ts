@@ -67,18 +67,32 @@ export function useFormSchema(
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
-    // {
-    //   fieldName: 'roleIds',
-    //   label: '角色',
-    //   component: 'ApiSelect',
-    //   componentProps: {
-    //     api: getRoleListApi,
-    //     labelField: 'name',
-    //     valueField: 'id',
-    //     mode: 'multiple',
-    //     placeholder: '请选择角色',
-    //   },
-    // },
+  ];
+}
+
+/** 详情的表单 */
+export function useDetailFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'Descriptions',
+      fieldName: 'content',
+      hideLabel: true,
+      componentProps: {
+        border: true,
+        column: 2,
+        options: [
+          {
+            label: '用户名称',
+            name: 'username',
+          },
+          { label: '用户昵称', name: 'nickname' },
+          { label: '邮箱', name: 'email' },
+          { label: '手机号', name: 'mobile' },
+          { label: '用户性别', name: 'sex' },
+          { label: '用户状态', name: 'status' },
+        ],
+      },
+    },
   ];
 }
 
@@ -233,6 +247,7 @@ export function useGridColumns(
   onDel?: (id: number) => void,
   showGenRole?: (id: number, name: string) => void,
   showResetPassword?: (id: number) => void,
+  showDetailForm?: (params: any) => void,
 ): VxeTableGridOptions['columns'] {
   return [
     {
@@ -302,7 +317,7 @@ export function useGridColumns(
             showForm?.(params);
           },
           onShow: (params) => {
-            showForm?.(params);
+            showDetailForm?.(params);
           },
           onDel: (params) => {
             onDel?.(params?.row?.id);

@@ -19,6 +19,8 @@ import {
   ElCheckboxButton,
   ElCheckboxGroup,
   ElDatePicker,
+  ElDescriptions,
+  ElDescriptionsItem,
   ElDivider,
   ElInput,
   ElInputNumber,
@@ -71,6 +73,7 @@ export type ComponentType =
   | 'Checkbox'
   | 'CheckboxGroup'
   | 'DatePicker'
+  | 'Descriptions'
   | 'Divider'
   | 'IconPicker'
   | 'Input'
@@ -232,6 +235,27 @@ async function initComponentAdapter() {
     },
     TreeSelect: withDefaultPlaceholder(ElTreeSelect, 'select'),
     Upload: ElUpload,
+    Descriptions: (props, { attrs, slots }) => {
+      let defaultSlot;
+      if (Reflect.has(slots, 'default')) {
+        defaultSlot = slots.default;
+      } else {
+        const { options } = attrs;
+        if (Array.isArray(options)) {
+          defaultSlot = () =>
+            options.map((option) => {
+              return h(ElDescriptionsItem, option, () =>
+                h('span', props.modelValue?.[option?.name]),
+              );
+            });
+        }
+      }
+      return h(
+        ElDescriptions,
+        { ...props, ...attrs },
+        { ...slots, default: defaultSlot },
+      );
+    },
   };
 
   // 将组件注册到全局共享状态中

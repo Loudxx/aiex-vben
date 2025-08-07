@@ -19,6 +19,7 @@ import {
 } from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import detailFormDrawer from './modules/detail-form-drawer.vue';
 import formDrawer from './modules/form-drawer.vue';
 import genRoleDrawer from './modules/gen-role-drawer.vue';
 
@@ -30,12 +31,20 @@ const [GenRoleDrawer, genRoleDrawerApi] = useVbenDrawer({
   connectedComponent: genRoleDrawer,
 });
 
+const [DetailFormDrawer, detailFormDrawerApi] = useVbenDrawer({
+  connectedComponent: detailFormDrawer,
+});
+
 const showAdd = () => {
   formDrawerApi.open();
 };
 
 const showForm = (params: any) => {
   formDrawerApi.setData(params.row).open();
+};
+
+const showDetailForm = (params: any) => {
+  detailFormDrawerApi.setData(params.row).open();
 };
 
 const showGenRole = (id: Number, name: string) => {
@@ -126,6 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       onDel,
       showGenRole,
       showResetPassword,
+      showDetailForm,
     ),
     height: 'auto',
     keepSource: true,
@@ -172,6 +182,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <Grid table-title="用户列表" />
+    <DetailFormDrawer />
     <FormDrawer />
     <GenRoleDrawer />
   </Page>
