@@ -10,7 +10,12 @@ import type { Recordable } from '@vben/types';
 
 import { defineComponent, getCurrentInstance, h, ref } from 'vue';
 
-import { ApiComponent, globalShareState, IconPicker } from '@vben/common-ui';
+import {
+  ApiComponent,
+  globalShareState,
+  IconPicker,
+  VbenTree,
+} from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import {
@@ -85,6 +90,7 @@ export type ComponentType =
   | 'TimePicker'
   | 'TreeSelect'
   | 'Upload'
+  | 'VbenTree'
   | BaseFormComponentType;
 
 async function initComponentAdapter() {
@@ -254,6 +260,20 @@ async function initComponentAdapter() {
         ElDescriptions,
         { ...props, ...attrs },
         { ...slots, default: defaultSlot },
+      );
+    },
+    ApiVbenTree: (props, { attrs, slots }) => {
+      return h(
+        ApiComponent,
+        {
+          ...props,
+          ...attrs,
+          component: VbenTree,
+          optionsPropName: 'treeData',
+          childrenField: 'children',
+          modelPropName: 'modelValue',
+        },
+        slots,
       );
     },
   };

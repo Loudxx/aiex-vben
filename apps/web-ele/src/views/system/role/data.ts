@@ -1,88 +1,76 @@
+import type { RoleVO } from '@vben/types';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { $t } from '@vben/locales';
-
 import { z } from '#/adapter/form';
-import { getRoleByIdApi } from '#/api';
+import { getMenuTreeListApi } from '#/api';
 import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(
+  getUserStatusOptions: () => void,
+): VbenFormSchema[] {
   return [
     {
-      component: 'Input',
       fieldName: 'id',
+      component: 'Input',
       dependencies: {
         triggerFields: [''],
         show: () => false,
       },
     },
     {
-      fieldName: 'username',
-      label: '用户名称',
+      fieldName: 'name',
+      label: '角色名称',
       component: 'Input',
       rules: 'required',
     },
     {
-      label: '用户密码',
-      fieldName: 'password',
-      component: 'InputPassword',
-      rules: 'required',
-      dependencies: {
-        triggerFields: ['id'],
-        show: (values) => !values.id,
-      },
-    },
-    {
-      fieldName: 'nickname',
-      label: '用户昵称',
+      fieldName: 'code',
+      label: '角色标识',
       component: 'Input',
       rules: 'required',
-    },
-    {
-      fieldName: 'email',
-      label: '邮箱',
-      component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
-    },
-    {
-      fieldName: 'mobile',
-      label: '手机号码',
-      component: 'Input',
-    },
-    {
-      fieldName: 'sex',
-      label: '用户性别',
-      component: 'RadioGroup',
-      componentProps: {
-        // options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
-        buttonStyle: 'solid',
-        optionType: 'button',
-      },
-      rules: z.number().default(1),
     },
     {
       fieldName: 'status',
       label: '用户状态',
       component: 'RadioGroup',
       componentProps: {
-        // options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getUserStatusOptions(),
         buttonStyle: 'solid',
         optionType: 'button',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
+  ];
+}
+
+/** 详情的表单 */
+export function useDetailFormSchema(): VbenFormSchema[] {
+  return [
     {
-      fieldName: 'remark',
-      label: '备注',
-      component: 'Textarea',
+      component: 'Descriptions',
+      fieldName: 'content',
+      hideLabel: true,
+      componentProps: {
+        border: true,
+        column: 2,
+        options: [
+          {
+            label: '角色名称',
+            name: 'name',
+          },
+          { label: '角色编码', name: 'code' },
+          { label: '角色状态', name: 'status' },
+        ],
+      },
     },
   ];
 }
 
-/** 重置密码的表单 */
-export function useResetPasswordFormSchema(): VbenFormSchema[] {
+/** 分配权限的表单 */
+export function useAssignAuthFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -93,91 +81,17 @@ export function useResetPasswordFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      component: 'VbenInputPassword',
+      fieldName: 'menuIds',
+      label: '',
+      component: 'ApiVbenTree',
       componentProps: {
-        passwordStrength: true,
-        placeholder: '请输入新密码',
-      },
-      dependencies: {
-        rules(values) {
-          return z
-            .string({ message: '请输入新密码' })
-            .min(5, '密码长度不能少于 5 个字符')
-            .max(20, '密码长度不能超过 20 个字符')
-            .refine(
-              (value) => value !== values.oldPassword,
-              '新旧密码不能相同',
-            );
-        },
-        triggerFields: ['newPassword', 'oldPassword'],
-      },
-      fieldName: 'newPassword',
-      label: '新密码',
-      rules: 'required',
-    },
-    {
-      component: 'VbenInputPassword',
-      componentProps: {
-        passwordStrength: true,
-        placeholder: $t('authentication.confirmPassword'),
-      },
-      dependencies: {
-        rules(values) {
-          return z
-            .string({ message: '请输入确认密码' })
-            .min(5, '密码长度不能少于 5 个字符')
-            .max(20, '密码长度不能超过 20 个字符')
-            .refine(
-              (value) => value === values.newPassword,
-              '新密码和确认密码不一致',
-            );
-        },
-        triggerFields: ['newPassword', 'confirmPassword'],
-      },
-      fieldName: 'confirmPassword',
-      label: '确认密码',
-      rules: 'required',
-    },
-  ];
-}
-
-/** 分配角色的表单 */
-export function useAssignRoleFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      component: 'Input',
-      fieldName: 'id',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    {
-      fieldName: 'username',
-      label: '用户名称',
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-      },
-    },
-    {
-      fieldName: 'nickname',
-      label: '用户昵称',
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-      },
-    },
-    {
-      fieldName: 'roleIds',
-      label: '角色',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getRoleByIdApi,
+        api: getMenuTreeListApi,
         labelField: 'name',
         valueField: 'id',
+        modelPropName: 'treeData',
         mode: 'multiple',
-        placeholder: '请选择角色',
+        multiple: true,
+        defaultExpandedLevel: 2,
       },
     },
   ];
@@ -232,7 +146,13 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(
+  showForm: (params: any) => void,
+  onDel: (id: number) => void,
+  showDetailForm: (params: any) => void,
+  onStatusChange: (newVal: number, row: RoleVO) => Promise<void>,
+  showGenAuthForm: (params: any) => void,
+): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
@@ -258,12 +178,43 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '状态',
       minWidth: 100,
       align: 'center',
+      cellRender: {
+        attrs: { beforeChange: onStatusChange },
+        name: 'CellSwitch',
+        props: {
+          checkedValue: CommonStatusEnum.ENABLE,
+          unCheckedValue: CommonStatusEnum.DISABLE,
+        },
+      },
     },
     {
       title: '操作',
-      width: 180,
+      width: 300,
       fixed: 'right',
-      slots: { default: 'actions' },
+      cellRender: {
+        name: 'CellButtonGroup',
+        props: {},
+        options: [
+          { content: '分配权限', name: 'gentAuth', code: 'onGentAuth' },
+          { content: '编辑', name: 'edit', code: 'onEdit' },
+          { content: '查看', name: 'view', code: 'onShow' },
+          { content: '删除', status: 'error', name: 'del', code: 'onDel' },
+        ],
+        events: {
+          onGentAuth: (params) => {
+            showGenAuthForm?.(params);
+          },
+          onEdit: (params) => {
+            showForm?.(params);
+          },
+          onShow: (params) => {
+            showDetailForm?.(params);
+          },
+          onDel: (params) => {
+            onDel?.(params?.row?.id);
+          },
+        },
+      },
     },
   ];
 }

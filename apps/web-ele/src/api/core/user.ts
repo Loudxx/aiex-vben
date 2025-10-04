@@ -27,9 +27,9 @@ export async function getUserByIdApi(params: any) {
 }
 
 /**
- * 根据id删除
+ * 根据ids删除
  */
-export async function deleteUserByIdApi(params: any) {
+export async function deleteUserByIdsApi(params: any) {
   return requestClient.delete(`/system/user/${params?.ids}`, {});
 }
 

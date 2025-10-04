@@ -12,7 +12,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deleteUserByIdApi,
+  deleteUserByIdsApi,
   getUserListApi,
   resetUserPasswordApi,
   updateUserStatusApi,
@@ -36,6 +36,7 @@ const [DetailFormDrawer, detailFormDrawerApi] = useVbenDrawer({
 });
 
 const showAdd = () => {
+  formDrawerApi.setData({});
   formDrawerApi.open();
 };
 
@@ -81,7 +82,7 @@ const onDel = (id: Number) => {
     type: 'warning',
   })
     .then(async () => {
-      await deleteUserByIdApi({ ids: [id] });
+      await deleteUserByIdsApi({ ids: [id] });
       gridApi.query();
       ElMessage({
         type: 'success',
@@ -105,7 +106,7 @@ const onBatchDel = () => {
     .then(async () => {
       const records = gridApi.grid.getCheckboxRecords();
       const ids = records.map((item) => item.id);
-      await deleteUserByIdApi({ ids });
+      await deleteUserByIdsApi({ ids });
       gridApi.query();
       ElMessage({
         type: 'success',

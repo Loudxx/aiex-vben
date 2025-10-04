@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { UserDTO } from '@vben/types';
+import type { MenuDTO, MenuVO } from '@vben/types';
 
-import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  VxeGridListeners,
+  VxeTableGridOptions,
+} from '#/adapter/vxe-table';
 
 import { Page } from '@vben/common-ui';
 
@@ -45,11 +48,33 @@ const [Grid] = useVbenVxeGrid({
         { name: '删除', code: 'del', status: 'error' },
       ],
     },
-  } as VxeTableGridOptions<UserDTO>,
+  } as VxeTableGridOptions<MenuDTO>,
+  gridEvents: {
+    toolbarToolClick: ({ code }) => {
+      switch (code) {
+        case 'add': {
+          showAdd();
+          break;
+        }
+        case 'del': {
+          onBatchDel();
+          break;
+        }
+      }
+    },
+  } as VxeGridListeners<MenuVO>,
 });
+
+function showAdd() {
+  throw new Error('Function not implemented.');
+}
+
+function onBatchDel() {
+  throw new Error('Function not implemented.');
+}
 </script>
 <template>
   <Page auto-content-height>
-    <Grid table-title="菜单列表" />
+    <Grid table-title="权限列表" />
   </Page>
 </template>

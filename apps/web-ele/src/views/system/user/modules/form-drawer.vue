@@ -34,6 +34,7 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
     if (isOpen) {
       const data = formDrawerApi.getData<UserVO>();
       formApi.resetForm();
+      formData.value = {};
       if (data) {
         formData.value = data;
         formApi.setValues(data);

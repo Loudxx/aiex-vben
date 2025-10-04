@@ -10,6 +10,14 @@ interface RoleVO {
   status?: number;
 }
 
+/**
+ * 角色授权信息
+ */
+interface RoleAuthVO {
+  id?: number | undefined;
+  menuIds?: number[];
+}
+
 /** 用户信息 */
 interface RoleDTO {
   id?: number | undefined;
@@ -27,4 +35,4 @@ interface RoleQuery extends PageQuery {
   status?: number;
 }
 
-export type { RoleDTO, RoleQuery, RoleVO };
+export type { RoleAuthVO, RoleDTO, RoleQuery, RoleVO };

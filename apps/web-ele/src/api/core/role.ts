@@ -32,3 +32,31 @@ export async function saveRoleApi(data: RoleDTO) {
 export async function getRoleByIdApi(params: any) {
   return requestClient.get<RoleDTO>('/system/role/getById', { params });
 }
+
+/**
+ * 根据ids删除
+ */
+export async function deleteRoleByIdsApi(params: any) {
+  return requestClient.delete(`/system/role/${params?.ids}`, {});
+}
+
+/**
+ * 修改状态
+ */
+export async function updateRoleStatusApi(data: any) {
+  return requestClient.put(`/system/role/updateStatus`, { ...data });
+}
+
+/**
+ * 授权
+ */
+export async function genAuthApi(data: any) {
+  return requestClient.put(`/system/role/genAuth`, { ...data });
+}
+
+/**
+ * 授权详情
+ */
+export async function genAuthDetailApi(id?: number) {
+  return requestClient.get(`/system/role/genAuthDetail/${id}`);
+}
