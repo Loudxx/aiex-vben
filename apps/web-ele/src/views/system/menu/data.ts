@@ -1,11 +1,27 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { $t } from '@vben/locales';
-
 import { z } from '#/adapter/form';
-import { getRoleByIdApi } from '#/api';
+import { $t } from '#/locales';
 import { CommonStatusEnum } from '#/utils';
+
+export function getMenuTypeOptions() {
+  return [
+    {
+      color: 'processing',
+      label: $t('system.menu.typeCatalog'),
+      value: 'catalog',
+    },
+    { color: 'default', label: $t('system.menu.typeMenu'), value: 'menu' },
+    { color: 'error', label: $t('system.menu.typeButton'), value: 'button' },
+    {
+      color: 'success',
+      label: $t('system.menu.typeEmbedded'),
+      value: 'embedded',
+    },
+    { color: 'warning', label: $t('system.menu.typeLink'), value: 'link' },
+  ];
+}
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -81,108 +97,6 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 重置密码的表单 */
-export function useResetPasswordFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      component: 'Input',
-      fieldName: 'id',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    {
-      component: 'VbenInputPassword',
-      componentProps: {
-        passwordStrength: true,
-        placeholder: '请输入新密码',
-      },
-      dependencies: {
-        rules(values) {
-          return z
-            .string({ message: '请输入新密码' })
-            .min(5, '密码长度不能少于 5 个字符')
-            .max(20, '密码长度不能超过 20 个字符')
-            .refine(
-              (value) => value !== values.oldPassword,
-              '新旧密码不能相同',
-            );
-        },
-        triggerFields: ['newPassword', 'oldPassword'],
-      },
-      fieldName: 'newPassword',
-      label: '新密码',
-      rules: 'required',
-    },
-    {
-      component: 'VbenInputPassword',
-      componentProps: {
-        passwordStrength: true,
-        placeholder: $t('authentication.confirmPassword'),
-      },
-      dependencies: {
-        rules(values) {
-          return z
-            .string({ message: '请输入确认密码' })
-            .min(5, '密码长度不能少于 5 个字符')
-            .max(20, '密码长度不能超过 20 个字符')
-            .refine(
-              (value) => value === values.newPassword,
-              '新密码和确认密码不一致',
-            );
-        },
-        triggerFields: ['newPassword', 'confirmPassword'],
-      },
-      fieldName: 'confirmPassword',
-      label: '确认密码',
-      rules: 'required',
-    },
-  ];
-}
-
-/** 分配角色的表单 */
-export function useAssignRoleFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      component: 'Input',
-      fieldName: 'id',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    {
-      fieldName: 'username',
-      label: '用户名称',
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-      },
-    },
-    {
-      fieldName: 'nickname',
-      label: '用户昵称',
-      component: 'Input',
-      componentProps: {
-        disabled: true,
-      },
-    },
-    {
-      fieldName: 'roleIds',
-      label: '角色',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getRoleByIdApi,
-        labelField: 'name',
-        valueField: 'id',
-        mode: 'multiple',
-        placeholder: '请选择角色',
-      },
-    },
-  ];
-}
-
 /** 用户导入的表单 */
 export function useImportFormSchema(): VbenFormSchema[] {
   return [
@@ -211,20 +125,11 @@ export function useImportFormSchema(): VbenFormSchema[] {
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
-      fieldName: 'username',
-      label: '用户名称',
+      fieldName: 'title',
+      label: '菜单标题',
       component: 'Input',
       componentProps: {
         placeholder: '请输入用户名称',
-        allowClear: true,
-      },
-    },
-    {
-      fieldName: 'mobile',
-      label: '手机号码',
-      component: 'Input',
-      componentProps: {
-        placeholder: '请输入手机号码',
         allowClear: true,
       },
     },
@@ -239,30 +144,57 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       width: 40,
     },
     {
-      field: 'name',
-      title: '菜单名称',
+      align: 'left',
+      field: 'title',
+      title: '标题',
       minWidth: 120,
       treeNode: true,
+      cellRender: { name: 'CellTitle' },
     },
     {
-      field: 'sort',
+      align: 'center',
+      cellRender: { name: 'CellTag', options: getMenuTypeOptions() },
+      field: 'type',
+      title: '类型',
+      width: 100,
+    },
+    {
+      field: 'meta.order',
       title: '排序',
       minWidth: 120,
     },
     {
-      field: 'icon',
-      title: '图标',
-      minWidth: 120,
-    },
-    {
+      align: 'left',
       field: 'path',
-      title: '组件路径',
-      minWidth: 100,
+      title: '路由地址',
+      width: 200,
     },
     {
+      align: 'left',
+      field: 'component',
+      formatter: ({ row }) => {
+        switch (row.type) {
+          case 'catalog':
+          case 'menu': {
+            return row.component ?? '';
+          }
+          case 'embedded': {
+            return row.meta?.iframeSrc ?? '';
+          }
+          case 'link': {
+            return row.meta?.link ?? '';
+          }
+        }
+        return '';
+      },
+      minWidth: 200,
+      title: '组件地址',
+    },
+    {
+      cellRender: { name: 'CellTag' },
       field: 'status',
       title: '状态',
-      minWidth: 100,
+      width: 100,
     },
     {
       title: '操作',

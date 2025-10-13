@@ -1,5 +1,9 @@
 import type { PageQuery } from '@vben-core/typings';
 
+interface Meta {
+  title: string;
+}
+
 /**
  * 用户返回对象
  */
@@ -15,7 +19,7 @@ interface MenuVO {
   status?: number;
   component?: string;
   redirect?: string;
-  meta?: string;
+  meta: Meta;
 }
 
 /** 用户信息 */
@@ -23,6 +27,7 @@ interface MenuDTO {
   id?: number;
   name?: string;
   code?: string;
+  title?: string;
   path?: string;
   type?: string;
   sort?: number;
@@ -31,7 +36,7 @@ interface MenuDTO {
   status?: number;
   component?: string;
   redirect?: string;
-  meta?: string;
+  meta: Meta;
 }
 
 /**

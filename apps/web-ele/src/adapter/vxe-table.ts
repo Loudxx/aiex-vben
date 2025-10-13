@@ -1,8 +1,12 @@
 import { h } from 'vue';
 
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table';
+import { get } from '@vben/utils';
 
-import { ElButton, ElImage, ElSwitch } from 'element-plus';
+import { objectOmit } from '@vueuse/core';
+import { ElButton, ElImage, ElSwitch, ElTag } from 'element-plus';
+
+import { $t } from '#/locales';
 
 import { useVbenForm } from './form';
 
@@ -116,6 +120,26 @@ setupVbenVxeTable({
         }
 
         return h(ElSwitch, finallyProps);
+      },
+    });
+
+    // 单元格渲染： Tag
+    vxeUI.renderer.add('CellTag', {
+      renderTableDefault({ options, props }, { column, row }) {
+        const value = get(row, column.field);
+        const tagOptions = options ?? [
+          { color: 'success', label: $t('common.enabled'), value: 1 },
+          { color: 'error', label: $t('common.disabled'), value: 0 },
+        ];
+        const tagItem = tagOptions.find((item) => item.value === value);
+        return h(
+          ElTag,
+          {
+            ...props,
+            ...objectOmit(tagItem ?? {}, ['label']),
+          },
+          { default: () => tagItem?.label ?? value },
+        );
       },
     });
 
