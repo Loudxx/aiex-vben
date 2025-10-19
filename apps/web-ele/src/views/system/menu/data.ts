@@ -1,9 +1,29 @@
+import type { Recordable } from '@vben/types';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
+import { h, ref } from 'vue';
+
+import { IconifyIcon } from '@vben/icons';
+import { $te } from '@vben/locales';
+import { getPopupContainer } from '@vben/utils';
+
 import { z } from '#/adapter/form';
+import { getMenuTreeListApi } from '#/api';
 import { $t } from '#/locales';
-import { CommonStatusEnum } from '#/utils';
+import { componentKeys } from '#/router/routes';
+
+const titleSuffix = ref<string>();
+
+/** 徽标颜色集合 */
+export const BadgeVariants = [
+  'default',
+  'destructive',
+  'primary',
+  'success',
+  'warning',
+] as const;
 
 export function getMenuTypeOptions() {
   return [
@@ -27,96 +47,403 @@ export function getMenuTypeOptions() {
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
-      component: 'Input',
-      fieldName: 'id',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    {
-      fieldName: 'username',
-      label: '用户名称',
-      component: 'Input',
-      rules: 'required',
-    },
-    {
-      label: '用户密码',
-      fieldName: 'password',
-      component: 'InputPassword',
-      rules: 'required',
-      dependencies: {
-        triggerFields: ['id'],
-        show: (values) => !values.id,
-      },
-    },
-    {
-      fieldName: 'nickname',
-      label: '用户昵称',
-      component: 'Input',
-      rules: 'required',
-    },
-    {
-      fieldName: 'email',
-      label: '邮箱',
-      component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
-    },
-    {
-      fieldName: 'mobile',
-      label: '手机号码',
-      component: 'Input',
-    },
-    {
-      fieldName: 'sex',
-      label: '用户性别',
       component: 'RadioGroup',
       componentProps: {
-        // options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
         buttonStyle: 'solid',
+        options: getMenuTypeOptions(),
         optionType: 'button',
       },
-      rules: z.number().default(1),
+      defaultValue: 'menu',
+      fieldName: 'type',
+      formItemClass: 'col-span-2 md:col-span-2',
+      label: $t('system.menu.type'),
     },
     {
+      component: 'Input',
+      fieldName: 'name',
+      label: $t('system.menu.menuName'),
+      rules: z
+        .string()
+        .min(2, $t('ui.formRules.minLength', [$t('system.menu.menuName'), 2]))
+        .max(
+          30,
+          $t('ui.formRules.maxLength', [$t('system.menu.menuName'), 30]),
+        ),
+      // .refine(
+      //   async (value: string) => {
+      //     return !(await isMenuNameExists(value, formData.value?.id));
+      //   },
+      //   (value) => ({
+      //     message: $t('ui.formRules.alreadyExists', [
+      //       $t('system.menu.menuName'),
+      //       value,
+      //     ]),
+      //   }),
+      // ),
+    },
+    {
+      component: 'ApiTreeSelect',
+      componentProps: {
+        api: getMenuTreeListApi,
+        class: 'w-full',
+        filterTreeNode(input: string, node: Recordable<any>) {
+          if (!input || input.length === 0) {
+            return true;
+          }
+          const title: string = node.meta?.title ?? '';
+          if (!title) return false;
+          return title.includes(input) || $t(title).includes(input);
+        },
+        getPopupContainer,
+        labelField: 'meta.title',
+        showSearch: true,
+        treeDefaultExpandAll: true,
+        valueField: 'id',
+        childrenField: 'children',
+      },
+      fieldName: 'pid',
+      label: $t('system.menu.parent'),
+      renderComponentContent() {
+        return {
+          title({ label, meta }: { label: string; meta: Recordable<any> }) {
+            const coms = [];
+            if (!label) return '';
+            if (meta?.icon) {
+              coms.push(h(IconifyIcon, { class: 'size-4', icon: meta.icon }));
+            }
+            coms.push(h('span', { class: '' }, $t(label || '')));
+            return h('div', { class: 'flex items-center gap-1' }, coms);
+          },
+        };
+      },
+    },
+    {
+      component: 'Input',
+      componentProps() {
+        // 不需要处理多语言时就无需这么做
+        return {
+          addonAfter: titleSuffix.value,
+          onChange({ target: { value } }) {
+            titleSuffix.value = value && $te(value) ? $t(value) : undefined;
+          },
+        };
+      },
+      fieldName: 'meta.title',
+      label: $t('system.menu.menuTitle'),
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show: (values) => {
+          return ['catalog', 'embedded', 'menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'path',
+      label: $t('system.menu.path'),
+      rules: z
+        .string()
+        .min(2, $t('ui.formRules.minLength', [$t('system.menu.path'), 2]))
+        .max(100, $t('ui.formRules.maxLength', [$t('system.menu.path'), 100]))
+        .refine(
+          (value: string) => {
+            return value.startsWith('/');
+          },
+          $t('ui.formRules.startWith', [$t('system.menu.path'), '/']),
+        ),
+      // .refine(
+      //   async (value: string) => {
+      //     return !(await isMenuPathExists(value, formData.value?.id));
+      //   },
+      //   (value) => ({
+      //     message: $t('ui.formRules.alreadyExists', [
+      //       $t('system.menu.path'),
+      //       value,
+      //     ]),
+      //   }),
+      // ),
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show: (values) => {
+          return ['embedded', 'menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'activePath',
+      help: $t('system.menu.activePathHelp'),
+      label: $t('system.menu.activePath'),
+      rules: z
+        .string()
+        .min(2, $t('ui.formRules.minLength', [$t('system.menu.path'), 2]))
+        .max(100, $t('ui.formRules.maxLength', [$t('system.menu.path'), 100]))
+        .refine(
+          (value: string) => {
+            return value.startsWith('/');
+          },
+          $t('ui.formRules.startWith', [$t('system.menu.path'), '/']),
+        ),
+      // .refine(async (value: string) => {
+      //   return await isMenuPathExists(value, formData.value?.id);
+      // }, $t('system.menu.activePathMustExist'))
+      // .optional(),
+    },
+    {
+      component: 'IconPicker',
+      componentProps: {
+        prefix: 'carbon',
+      },
+      dependencies: {
+        show: (values) => {
+          return ['catalog', 'embedded', 'link', 'menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.icon',
+      label: $t('system.menu.icon'),
+    },
+    {
+      component: 'IconPicker',
+      componentProps: {
+        prefix: 'carbon',
+      },
+      dependencies: {
+        show: (values) => {
+          return ['catalog', 'embedded', 'menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.activeIcon',
+      label: $t('system.menu.activeIcon'),
+    },
+    {
+      component: 'AutoComplete',
+      componentProps: {
+        allowClear: true,
+        class: 'w-full',
+        filterOption(input: string, option: { value: string }) {
+          return option.value.toLowerCase().includes(input.toLowerCase());
+        },
+        options: componentKeys.map((v) => ({ value: v })),
+      },
+      dependencies: {
+        rules: (values) => {
+          return values.type === 'menu' ? 'required' : null;
+        },
+        show: (values) => {
+          return values.type === 'menu';
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'component',
+      label: $t('system.menu.component'),
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        show: (values) => {
+          return ['embedded', 'link'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'linkSrc',
+      label: $t('system.menu.linkSrc'),
+      rules: z.string().url($t('ui.formRules.invalidURL')),
+    },
+    {
+      component: 'Input',
+      dependencies: {
+        rules: (values) => {
+          return values.type === 'button' ? 'required' : null;
+        },
+        show: (values) => {
+          return ['button', 'catalog', 'embedded', 'menu'].includes(
+            values.type,
+          );
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'authCode',
+      label: $t('system.menu.authCode'),
+    },
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        buttonStyle: 'solid',
+        options: [
+          { label: $t('common.enabled'), value: 1 },
+          { label: $t('common.disabled'), value: 0 },
+        ],
+        optionType: 'button',
+      },
+      defaultValue: 1,
       fieldName: 'status',
-      label: '用户状态',
-      component: 'RadioGroup',
+      label: $t('system.menu.status'),
+    },
+    {
+      component: 'Select',
       componentProps: {
-        // options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
-        buttonStyle: 'solid',
-        optionType: 'button',
+        allowClear: true,
+        class: 'w-full',
+        options: [
+          { label: $t('system.menu.badgeType.dot'), value: 'dot' },
+          { label: $t('system.menu.badgeType.normal'), value: 'normal' },
+        ],
       },
-      rules: z.number().default(CommonStatusEnum.ENABLE),
+      dependencies: {
+        show: (values) => {
+          return values.type !== 'button';
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.badgeType',
+      label: $t('system.menu.badgeType.title'),
     },
     {
-      fieldName: 'remark',
-      label: '备注',
-      component: 'Textarea',
+      component: 'Input',
+      componentProps: (values) => {
+        return {
+          allowClear: true,
+          class: 'w-full',
+          disabled: values.meta?.badgeType !== 'normal',
+        };
+      },
+      dependencies: {
+        show: (values) => {
+          return values.type !== 'button';
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.badge',
+      label: $t('system.menu.badge'),
     },
-  ];
-}
-
-/** 用户导入的表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
     {
-      fieldName: 'file',
-      label: '用户数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
+      component: 'Select',
       componentProps: {
-        checkedChildren: '是',
-        unCheckedChildren: '否',
+        allowClear: true,
+        class: 'w-full',
+        options: BadgeVariants.map((v) => ({
+          label: v,
+          value: v,
+        })),
       },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的用户数据',
+      dependencies: {
+        show: (values) => {
+          return values.type !== 'button';
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.badgeVariants',
+      label: $t('system.menu.badgeVariants'),
+    },
+    {
+      component: 'Divider',
+      dependencies: {
+        show: (values) => {
+          return !['button', 'link'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'divider1',
+      formItemClass: 'col-span-2 md:col-span-2 pb-0',
+      hideLabel: true,
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.advancedSettings'),
+        };
+      },
+    },
+    {
+      component: 'Checkbox',
+      dependencies: {
+        show: (values) => {
+          return ['menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.keepAlive',
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.keepAlive'),
+        };
+      },
+    },
+    {
+      component: 'Checkbox',
+      dependencies: {
+        show: (values) => {
+          return ['embedded', 'menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.affixTab',
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.affixTab'),
+        };
+      },
+    },
+    {
+      component: 'Checkbox',
+      dependencies: {
+        show: (values) => {
+          return !['button'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.hideInMenu',
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.hideInMenu'),
+        };
+      },
+    },
+    {
+      component: 'Checkbox',
+      dependencies: {
+        show: (values) => {
+          return ['catalog', 'menu'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.hideChildrenInMenu',
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.hideChildrenInMenu'),
+        };
+      },
+    },
+    {
+      component: 'Checkbox',
+      dependencies: {
+        show: (values) => {
+          return !['button', 'link'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.hideInBreadcrumb',
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.hideInBreadcrumb'),
+        };
+      },
+    },
+    {
+      component: 'Checkbox',
+      dependencies: {
+        show: (values) => {
+          return !['button', 'link'].includes(values.type);
+        },
+        triggerFields: ['type'],
+      },
+      fieldName: 'meta.hideInTab',
+      renderComponentContent() {
+        return {
+          default: () => $t('system.menu.hideInTab'),
+        };
+      },
     },
   ];
 }

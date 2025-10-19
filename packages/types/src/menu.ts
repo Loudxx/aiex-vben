@@ -19,7 +19,7 @@ interface MenuVO {
   status?: number;
   component?: string;
   redirect?: string;
-  meta: Meta;
+  meta?: Meta;
 }
 
 /** 用户信息 */
@@ -36,7 +36,7 @@ interface MenuDTO {
   status?: number;
   component?: string;
   redirect?: string;
-  meta: Meta;
+  meta?: Meta;
 }
 
 /**

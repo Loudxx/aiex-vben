@@ -6,7 +6,7 @@ import type {
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
 import { MenuBadge } from '@vben-core/menu-ui';
@@ -16,6 +16,11 @@ import { getMenuListApi } from '#/api';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import formDrawer from './modules/form-drawer.vue';
+
+const [FormDrawer, formDrawerApi] = useVbenDrawer({
+  connectedComponent: formDrawer,
+});
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
@@ -35,7 +40,7 @@ const [Grid] = useVbenVxeGrid({
             ...formValues,
           });
           return res.map((item) => {
-            return { ...item, title: $t(item.meta.title) };
+            return { ...item, title: $t(item?.meta?.title || '') };
           });
         },
       },
@@ -72,7 +77,7 @@ const [Grid] = useVbenVxeGrid({
 });
 
 function showAdd() {
-  throw new Error('Function not implemented.');
+  formDrawerApi.open();
 }
 
 function onBatchDel() {
@@ -108,5 +113,6 @@ function onBatchDel() {
         />
       </template>
     </Grid>
+    <FormDrawer />
   </Page>
 </template>
