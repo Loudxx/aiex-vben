@@ -19,6 +19,7 @@ import {
 import { $t } from '@vben/locales';
 
 import {
+  ElAutocomplete,
   ElButton,
   ElCheckbox,
   ElCheckboxButton,
@@ -75,6 +76,7 @@ const withDefaultPlaceholder = <T extends Component>(
 export type ComponentType =
   | 'ApiSelect'
   | 'ApiTreeSelect'
+  | 'AutoComplete'
   | 'Checkbox'
   | 'CheckboxGroup'
   | 'DatePicker'
@@ -276,6 +278,7 @@ async function initComponentAdapter() {
         slots,
       );
     },
+    AutoComplete: ElAutocomplete,
   };
 
   // 将组件注册到全局共享状态中

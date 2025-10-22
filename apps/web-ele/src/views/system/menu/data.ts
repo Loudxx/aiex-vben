@@ -100,8 +100,9 @@ export function useFormSchema(): VbenFormSchema[] {
         treeDefaultExpandAll: true,
         valueField: 'id',
         childrenField: 'children',
+        checkStrictly: true,
       },
-      fieldName: 'pid',
+      fieldName: 'parentId',
       label: $t('system.menu.parent'),
       renderComponentContent() {
         return {
@@ -223,10 +224,25 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         class: 'w-full',
-        filterOption(input: string, option: { value: string }) {
-          return option.value.toLowerCase().includes(input.toLowerCase());
+        fetchSuggestions(queryString: string, cb: any) {
+          const createFilter = (queryString: string) => {
+            return (restaurant: string) => {
+              return (
+                restaurant.toLowerCase().indexOf(queryString.toLowerCase()) ===
+                0
+              );
+            };
+          };
+          const results = queryString
+            ? componentKeys.filter(createFilter(queryString)).map((item) => {
+                return { value: item };
+              })
+            : componentKeys.map((item) => {
+                return { value: item };
+              });
+          // call callback function to return suggestions
+          cb(results);
         },
-        options: componentKeys.map((v) => ({ value: v })),
       },
       dependencies: {
         rules: (values) => {
@@ -525,9 +541,32 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       title: '操作',
-      width: 180,
+      width: 300,
       fixed: 'right',
-      slots: { default: 'actions' },
+      cellRender: {
+        name: 'CellButtonGroup',
+        props: {},
+        options: [
+          { content: '新增下级', name: 'gentAuth', code: 'onGentAuth' },
+          { content: '编辑', name: 'edit', code: 'onEdit' },
+          { content: '查看', name: 'view', code: 'onShow' },
+          { content: '删除', status: 'error', name: 'del', code: 'onDel' },
+        ],
+        events: {
+          onGentAuth: (params) => {
+            showGenAuthForm?.(params);
+          },
+          onEdit: (params) => {
+            showForm?.(params);
+          },
+          onShow: (params) => {
+            showDetailForm?.(params);
+          },
+          onDel: (params) => {
+            onDel?.(params?.row?.id);
+          },
+        },
+      },
     },
   ];
 }
