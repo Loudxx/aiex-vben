@@ -63,5 +63,8 @@
     "permissions": "权限",
     "setPermissions": "授权"
   },
+  "test": {
+    "title": "测试管理"
+  },
   "title": "系统管理"
 }

@@ -29,3 +29,10 @@ export async function saveMenuApi(data: MenuDTO) {
 export async function getMenuByIdApi(params: any) {
   return requestClient.get<MenuDTO>('/system/menu/getById', { params });
 }
+
+/**
+ * 根据ids删除
+ */
+export async function deleteMenuByIdsApi(params: any) {
+  return requestClient.delete(`/system/menu/${params?.ids}`, {});
+}

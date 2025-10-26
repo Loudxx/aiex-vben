@@ -47,6 +47,14 @@ export function getMenuTypeOptions() {
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
+      fieldName: 'id',
+      component: 'Input',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    {
       component: 'RadioGroup',
       componentProps: {
         buttonStyle: 'solid',
@@ -480,7 +488,12 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(
+  showForm: (params: any) => void,
+  showDetailForm: (params: any) => void,
+  onDel: (id: number) => void,
+  showAddSubMenu: (params: any) => void,
+): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
@@ -547,14 +560,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         name: 'CellButtonGroup',
         props: {},
         options: [
-          { content: '新增下级', name: 'gentAuth', code: 'onGentAuth' },
+          { content: '新增下级', name: 'addSubMenu', code: 'onAddSubMenu' },
           { content: '编辑', name: 'edit', code: 'onEdit' },
           { content: '查看', name: 'view', code: 'onShow' },
           { content: '删除', status: 'error', name: 'del', code: 'onDel' },
         ],
         events: {
-          onGentAuth: (params) => {
-            showGenAuthForm?.(params);
+          onAddSubMenu: (params) => {
+            showAddSubMenu?.(params);
           },
           onEdit: (params) => {
             showForm?.(params);
@@ -566,6 +579,67 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
             onDel?.(params?.row?.id);
           },
         },
+      },
+    },
+  ];
+}
+
+/** 详情的表单 */
+export function useDetailFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'Descriptions',
+      fieldName: 'content',
+      hideLabel: true,
+      componentProps: {
+        border: true,
+        column: 2,
+        options: [
+          {
+            label: $t('system.menu.type'),
+            name: 'type',
+          },
+          { label: $t('system.menu.menuName'), name: 'name' },
+          { label: $t('system.menu.menuTitle'), name: 'meta.title' },
+          { label: $t('system.menu.path'), name: 'path' },
+          { label: $t('system.menu.activePath'), name: 'activePath' },
+          { label: $t('system.menu.icon'), name: 'meta.icon' },
+          { label: $t('system.menu.activeIcon'), name: 'meta.activeIcon' },
+          { label: $t('system.menu.component'), name: 'component' },
+          { label: $t('system.menu.linkSrc'), name: 'linkSrc' },
+          { label: $t('system.menu.authCode'), name: 'authCode' },
+          { label: $t('system.menu.status'), name: 'status' },
+          { label: $t('system.menu.badgeType.title'), name: 'meta.badgeType' },
+          { label: $t('system.menu.badge'), name: 'meta.badge' },
+          {
+            label: $t('system.menu.badgeVariants'),
+            name: 'meta.badgeVariants',
+          },
+          {
+            label: $t('system.menu.keepAlive'),
+            name: 'meta.keepAlive',
+          },
+          {
+            label: $t('system.menu.affixTab'),
+            name: 'meta.affixTab',
+          },
+          {
+            label: $t('system.menu.hideInMenu'),
+            name: 'meta.affixThideInMenuab',
+          },
+          {
+            label: $t('system.menu.hideChildrenInMenu'),
+            name: 'meta.hideChildrenInMenu',
+          },
+          {
+            label: $t('system.menu.hideInBreadcrumb'),
+            name: 'meta.hideInBreadcrumb',
+          },
+          {
+            label: $t('system.menu.hideInTab'),
+            name: 'meta.hideInTab',
+          },
+        ],
       },
     },
   ];
