@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { UserDTO } from '@vben/types';
+import type { UserVO } from '@vben/types';
 
 import type {
   VxeGridListeners,
@@ -8,31 +8,115 @@ import type {
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
+import { message, Modal } from 'ant-design-vue';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getUserListApi } from '#/api';
+import {
+  deleteUserByIdsApi,
+  getUserListApi,
+  resetUserPasswordApi,
+  updateUserStatusApi,
+} from '#/api';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import detailFormDrawer from './modules/detail-form-drawer.vue';
 import formDrawer from './modules/form-drawer.vue';
-
-const showForm = () => {
-  formDrawerApi.open();
-};
+import genRoleDrawer from './modules/gen-role-drawer.vue';
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: formDrawer,
 });
 
+const [GenRoleDrawer, genRoleDrawerApi] = useVbenDrawer({
+  connectedComponent: genRoleDrawer,
+});
+
+const [DetailFormDrawer, detailFormDrawerApi] = useVbenDrawer({
+  connectedComponent: detailFormDrawer,
+});
+
 const showAdd = () => {
+  formDrawerApi.setData({});
   formDrawerApi.open();
 };
-const showDel = () => {};
 
-const [Grid] = useVbenVxeGrid({
+const showForm = (params: any) => {
+  formDrawerApi.setData(params.row).open();
+};
+
+const showDetailForm = (params: any) => {
+  detailFormDrawerApi.setData(params.row).open();
+};
+
+const showGenRole = (id: Number, name: string) => {
+  genRoleDrawerApi.setData({ id, name });
+  genRoleDrawerApi.open();
+};
+
+const showResetPassword = (id: Number) => {
+  Modal.confirm({
+    content: '请确认是否重置密码?',
+    onCancel() {
+      message.error('取消重置密码');
+    },
+    async onOk() {
+      await resetUserPasswordApi({ id });
+      gridApi.query();
+      message.success('重置密码成功, 新密码默认为123456');
+    },
+    title: '警告',
+  });
+};
+
+const onDel = (id: Number) => {
+  Modal.confirm({
+    content: '请确认是否删除当前行数据?',
+    onCancel() {
+      message.error('取消删除');
+    },
+    async onOk() {
+      await deleteUserByIdsApi({ ids: [id] });
+      gridApi.query();
+      message.success('删除成功');
+    },
+    title: '警告',
+  });
+};
+
+const onBatchDel = () => {
+  Modal.confirm({
+    content: '请确认是否删除当前选中数据?',
+    onCancel() {
+      message.error('取消删除');
+    },
+    async onOk() {
+      const records = gridApi.grid.getCheckboxRecords();
+      const ids = records.map((item) => item.id);
+      await deleteUserByIdsApi({ ids });
+      gridApi.query();
+      message.success('删除成功');
+    },
+    title: '警告',
+  });
+};
+
+const onStatusChange = async (newVal: Number, row: UserVO) => {
+  await updateUserStatusApi({ userId: row.id, status: newVal });
+};
+
+const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: useGridColumns(showForm),
+    columns: useGridColumns(
+      showForm,
+      onStatusChange,
+      onDel,
+      showGenRole,
+      showResetPassword,
+      showDetailForm,
+    ),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -58,7 +142,7 @@ const [Grid] = useVbenVxeGrid({
         { name: '删除', code: 'del', status: 'error' },
       ],
     },
-  } as VxeTableGridOptions<UserDTO>,
+  } as VxeTableGridOptions<UserVO>,
   gridEvents: {
     toolbarToolClick: ({ code }) => {
       switch (code) {
@@ -67,17 +151,19 @@ const [Grid] = useVbenVxeGrid({
           break;
         }
         case 'del': {
-          showDel();
+          onBatchDel();
           break;
         }
       }
     },
-  } as VxeGridListeners,
+  } as VxeGridListeners<UserVO>,
 });
 </script>
 <template>
   <Page auto-content-height>
-    <FormDrawer />
     <Grid table-title="用户列表" />
+    <DetailFormDrawer />
+    <FormDrawer />
+    <GenRoleDrawer />
   </Page>
 </template>

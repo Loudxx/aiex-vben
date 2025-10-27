@@ -1,0 +1,39 @@
+<script setup lang="ts">
+import type { MenuVO } from '@vben/types';
+
+import { ref } from 'vue';
+
+import { useVbenDrawer } from '@vben/common-ui';
+
+import { useVbenForm } from '#/adapter/form';
+
+import { useDetailFormSchema } from '../data';
+
+const formData = ref<MenuVO>();
+
+const [FormDrawer, formDrawerApi] = useVbenDrawer({
+  onOpenChange(isOpen) {
+    if (isOpen) {
+      const data = formDrawerApi.getData<MenuVO>();
+      formApi.resetForm();
+      if (data) {
+        formData.value = data;
+        formApi.setValues({ content: { ...data } });
+      }
+    }
+  },
+});
+
+const [Form, formApi] = useVbenForm({
+  schema: useDetailFormSchema(),
+  showDefaultActions: false,
+});
+</script>
+
+<template>
+  <FormDrawer title="菜单详情">
+    <Form />
+  </FormDrawer>
+</template>
+
+<style lang="scss" scoped></style>
