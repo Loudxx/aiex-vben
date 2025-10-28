@@ -11,7 +11,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { MenuBadge } from '@vben-core/menu-ui';
 
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteMenuByIdsApi, getMenuListApi } from '#/api';
@@ -48,49 +48,35 @@ const showDetailForm = (params: any) => {
 };
 
 const onDel = (id: Number) => {
-  ElMessageBox.confirm('请确认是否删除当前行数据?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  Modal.confirm({
+    content: '请确认是否删除当前行数据?',
+    onCancel() {
+      message.error('取消删除');
+    },
+    async onOk() {
       await deleteMenuByIdsApi({ ids: [id] });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消删除',
-      });
-    });
+      message.success('删除成功');
+    },
+    title: '警告',
+  });
 };
 
 const onBatchDel = () => {
-  ElMessageBox.confirm('请确认是否删除当前选中数据?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  Modal.confirm({
+    content: '请确认是否删除当前选中数据?',
+    onCancel() {
+      message.error('取消删除');
+    },
+    async onOk() {
       const records = gridApi.grid.getCheckboxRecords();
       const ids = records.map((item) => item.id);
       await deleteMenuByIdsApi({ ids });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消删除',
-      });
-    });
+      message.success('删除成功');
+    },
+    title: '警告',
+  });
 };
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -8,7 +8,7 @@ import type {
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { useDialog, useMessage } from 'naive-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -22,6 +22,10 @@ import { useGridColumns, useGridFormSchema } from './data';
 import detailFormDrawer from './modules/detail-form-drawer.vue';
 import formDrawer from './modules/form-drawer.vue';
 import genRoleDrawer from './modules/gen-role-drawer.vue';
+
+const dialog = useDialog();
+
+const message = useMessage();
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: formDrawer,
@@ -54,71 +58,59 @@ const showGenRole = (id: Number, name: string) => {
 };
 
 const showResetPassword = (id: Number) => {
-  ElMessageBox.confirm('请确认是否重置密码?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  dialog.warning({
+    title: '警告',
+    content: '请确认是否重置密码?',
+    positiveText: '确定',
+    negativeText: '取消',
+    draggable: true,
+    onPositiveClick: async () => {
       await resetUserPasswordApi({ id });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '重置密码成功, 新密码默认为123456',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消重置密码',
-      });
-    });
+      message.success('重置密码成功, 新密码默认为123456');
+    },
+    onNegativeClick: () => {
+      message.info('重置密码成功, 新密码默认为123456');
+    },
+  });
 };
 
 const onDel = (id: Number) => {
-  ElMessageBox.confirm('请确认是否删除当前行数据?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  dialog.warning({
+    title: '警告',
+    content: '请确认是否删除当前行数据',
+    positiveText: '确定',
+    negativeText: '取消',
+    draggable: true,
+    onPositiveClick: async () => {
       await deleteUserByIdsApi({ ids: [id] });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消删除',
-      });
-    });
+      message.success('删除成功');
+    },
+    onNegativeClick: () => {
+      message.info('取消删除');
+    },
+  });
 };
 
 const onBatchDel = () => {
-  ElMessageBox.confirm('请确认是否删除当前选中数据?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  dialog.warning({
+    title: '警告',
+    content: '请确认是否删除当前选中数据',
+    positiveText: '确定',
+    negativeText: '取消',
+    draggable: true,
+    onPositiveClick: async () => {
       const records = gridApi.grid.getCheckboxRecords();
       const ids = records.map((item) => item.id);
       await deleteUserByIdsApi({ ids });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消删除',
-      });
-    });
+      message.success('删除成功');
+    },
+    onNegativeClick: () => {
+      message.info('取消删除');
+    },
+  });
 };
 
 const onStatusChange = async (newVal: Number, row: UserVO) => {

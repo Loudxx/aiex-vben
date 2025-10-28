@@ -5,7 +5,7 @@ import { ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { ElMessage } from 'element-plus';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { genAuthApi, genAuthDetailApi } from '#/api';
@@ -22,7 +22,7 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
     formDrawerApi.lock();
     genAuthApi(values)
       .then(() => {
-        ElMessage.success('保存成功');
+        message.success('保存成功');
         formDrawerApi.close();
       })
       .catch(() => {

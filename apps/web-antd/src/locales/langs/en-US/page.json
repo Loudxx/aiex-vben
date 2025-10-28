@@ -15,6 +15,7 @@
     "title": "System",
     "user": "User",
     "role": "Role",
-    "menu": "Menu"
+    "menu": "Menu",
+    "test": "Test"
   }
 }

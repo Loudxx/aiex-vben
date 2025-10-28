@@ -5,7 +5,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { ElMessage } from 'element-plus';
+import { useMessage } from 'naive-ui';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveMenuApi } from '#/api';
@@ -13,6 +13,7 @@ import { saveMenuApi } from '#/api';
 import { useFormSchema } from '../data';
 
 const formData = ref<MenuVO>();
+const message = useMessage();
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   async onConfirm() {
@@ -22,7 +23,7 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
     formDrawerApi.lock();
     saveMenuApi(values)
       .then(() => {
-        ElMessage.success('保存成功');
+        message.success('保存成功');
         formDrawerApi.close();
       })
       .catch(() => {

@@ -3,12 +3,14 @@ import type { UserVO } from '@vben/types';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { ElMessage } from 'element-plus';
+import { useMessage } from 'naive-ui';
 
 import { useVbenForm } from '#/adapter/form';
 import { genUserRoleApi, getRoleListApi, getUserByIdApi } from '#/api';
 
 import { useAssignRoleFormSchema } from '../data';
+
+const message = useMessage();
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   async onConfirm() {
@@ -19,7 +21,7 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
     genUserRoleApi(values)
       .then(() => {
         formDrawerApi.close();
-        ElMessage.success('分配角色成功');
+        message.success('分配角色成功');
       })
       .catch(() => {
         formDrawerApi.unlock();

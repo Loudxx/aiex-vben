@@ -11,7 +11,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { MenuBadge } from '@vben-core/menu-ui';
 
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { useDialog, useMessage } from 'naive-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteMenuByIdsApi, getMenuListApi } from '#/api';
@@ -20,6 +20,10 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import detailFormDrawer from './modules/detail-form-drawer.vue';
 import formDrawer from './modules/form-drawer.vue';
+
+const dialog = useDialog();
+
+const message = useMessage();
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: formDrawer,
@@ -48,49 +52,41 @@ const showDetailForm = (params: any) => {
 };
 
 const onDel = (id: Number) => {
-  ElMessageBox.confirm('请确认是否删除当前行数据?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  dialog.warning({
+    title: '警告',
+    content: '请确认是否删除当前行数据',
+    positiveText: '确定',
+    negativeText: '取消',
+    draggable: true,
+    onPositiveClick: async () => {
       await deleteMenuByIdsApi({ ids: [id] });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消删除',
-      });
-    });
+      message.success('删除成功');
+    },
+    onNegativeClick: () => {
+      message.info('取消删除');
+    },
+  });
 };
 
 const onBatchDel = () => {
-  ElMessageBox.confirm('请确认是否删除当前选中数据?', '警告', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(async () => {
+  dialog.warning({
+    title: '警告',
+    content: '请确认是否删除当前选中数据',
+    positiveText: '确定',
+    negativeText: '取消',
+    draggable: true,
+    onPositiveClick: async () => {
       const records = gridApi.grid.getCheckboxRecords();
       const ids = records.map((item) => item.id);
       await deleteMenuByIdsApi({ ids });
       gridApi.query();
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      });
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '取消删除',
-      });
-    });
+      message.success('删除成功');
+    },
+    onNegativeClick: () => {
+      message.info('取消删除');
+    },
+  });
 };
 
 const [Grid, gridApi] = useVbenVxeGrid({
