@@ -252,8 +252,21 @@ async function initComponentAdapter() {
         if (Array.isArray(options)) {
           defaultSlot = () =>
             options.map((option) => {
+              const getValue = (obj: any, path: string) => {
+                const keys = path.split('.');
+                let current = obj;
+
+                for (const key of keys) {
+                  if (current === null || typeof current !== 'object') {
+                    return undefined;
+                  }
+                  current = current[key];
+                }
+
+                return current;
+              };
               return h(ElDescriptionsItem, option, () =>
-                h('span', props.modelValue?.[option?.name]),
+                h('span', getValue(props.modelValue, option?.name)),
               );
             });
         }

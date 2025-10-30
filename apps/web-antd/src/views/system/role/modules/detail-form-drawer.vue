@@ -31,7 +31,7 @@ const [Form, formApi] = useVbenForm({
 </script>
 
 <template>
-  <FormDrawer title="角色详情">
+  <FormDrawer title="角色详情" :footer="false">
     <Form />
   </FormDrawer>
 </template>
