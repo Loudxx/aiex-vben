@@ -6,6 +6,7 @@ import { ref } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
+import { useCommonStore } from '#/store';
 
 import { useDetailFormSchema } from '../data';
 
@@ -24,8 +25,18 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
   },
 });
 
+const { getDictByName } = useCommonStore();
+
+const getSexOptions = () => {
+  return getDictByName('system.Sex');
+};
+
+const getUserStatusOptions = () => {
+  return getDictByName('system.UserStatus');
+};
+
 const [Form, formApi] = useVbenForm({
-  schema: useDetailFormSchema(),
+  schema: useDetailFormSchema(getSexOptions, getUserStatusOptions),
   showDefaultActions: false,
 });
 </script>

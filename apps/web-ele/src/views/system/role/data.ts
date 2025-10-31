@@ -1,4 +1,4 @@
-import type { RoleVO } from '@vben/types';
+import type { DictVO, RoleVO } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -47,7 +47,9 @@ export function useFormSchema(
 }
 
 /** 详情的表单 */
-export function useDetailFormSchema(): VbenFormSchema[] {
+export function useDetailFormSchema(
+  getUserStatusOptions: () => DictVO[] | undefined,
+): VbenFormSchema[] {
   return [
     {
       component: 'Descriptions',
@@ -62,7 +64,11 @@ export function useDetailFormSchema(): VbenFormSchema[] {
             name: 'name',
           },
           { label: '角色编码', name: 'code' },
-          { label: '角色状态', name: 'status' },
+          {
+            label: '角色状态',
+            name: 'status',
+            options: getUserStatusOptions(),
+          },
         ],
       },
     },

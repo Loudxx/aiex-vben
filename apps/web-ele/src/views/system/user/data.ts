@@ -1,4 +1,4 @@
-import type { PageQuery, RoleDTO, UserVO } from '@vben/types';
+import type { DictVO, PageQuery, RoleDTO, UserVO } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -71,7 +71,10 @@ export function useFormSchema(
 }
 
 /** 详情的表单 */
-export function useDetailFormSchema(): VbenFormSchema[] {
+export function useDetailFormSchema(
+  getSexOptions: () => DictVO[] | undefined,
+  getUserStatusOptions: () => DictVO[] | undefined,
+): VbenFormSchema[] {
   return [
     {
       component: 'Descriptions',
@@ -88,8 +91,16 @@ export function useDetailFormSchema(): VbenFormSchema[] {
           { label: '用户昵称', name: 'nickname' },
           { label: '邮箱', name: 'email' },
           { label: '手机号', name: 'mobile' },
-          { label: '用户性别', name: 'sex' },
-          { label: '用户状态', name: 'status' },
+          {
+            label: '用户性别',
+            name: 'sex',
+            options: getSexOptions(),
+          },
+          {
+            label: '用户状态',
+            name: 'status',
+            options: getUserStatusOptions(),
+          },
         ],
       },
     },

@@ -265,9 +265,14 @@ async function initComponentAdapter() {
 
                 return current;
               };
-              return h(ElDescriptionsItem, option, () =>
-                h('span', getValue(props.modelValue, option?.name)),
-              );
+              let value = getValue(props.modelValue, option?.name);
+              if (option.options) {
+                const valueOption = option.options.find(
+                  (item: { label: any; value: any }) => item.value === value,
+                );
+                value = valueOption?.label || value;
+              }
+              return h(ElDescriptionsItem, option, () => h('span', value));
             });
         }
       }

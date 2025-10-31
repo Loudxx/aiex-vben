@@ -1,4 +1,4 @@
-import type { Recordable } from '@vben/types';
+import type { DictVO, Recordable } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -585,7 +585,9 @@ export function useGridColumns(
 }
 
 /** 详情的表单 */
-export function useDetailFormSchema(): VbenFormSchema[] {
+export function useDetailFormSchema(
+  getUserStatusOptions: () => DictVO[] | undefined,
+): VbenFormSchema[] {
   return [
     {
       component: 'Descriptions',
@@ -598,6 +600,7 @@ export function useDetailFormSchema(): VbenFormSchema[] {
           {
             label: $t('system.menu.type'),
             name: 'type',
+            options: getMenuTypeOptions(),
           },
           { label: $t('system.menu.menuName'), name: 'name' },
           { label: $t('system.menu.menuTitle'), name: 'meta.title' },
@@ -608,7 +611,11 @@ export function useDetailFormSchema(): VbenFormSchema[] {
           { label: $t('system.menu.component'), name: 'component' },
           { label: $t('system.menu.linkSrc'), name: 'linkSrc' },
           { label: $t('system.menu.authCode'), name: 'authCode' },
-          { label: $t('system.menu.status'), name: 'status' },
+          {
+            label: $t('system.menu.status'),
+            name: 'status',
+            options: getUserStatusOptions(),
+          },
           { label: $t('system.menu.badgeType.title'), name: 'meta.badgeType' },
           { label: $t('system.menu.badge'), name: 'meta.badge' },
           {

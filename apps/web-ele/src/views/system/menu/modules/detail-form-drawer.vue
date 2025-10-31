@@ -6,6 +6,8 @@ import { ref } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
+import { $t } from '#/locales';
+import { useCommonStore } from '#/store';
 
 import { useDetailFormSchema } from '../data';
 
@@ -18,14 +20,25 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
       formApi.resetForm();
       if (data) {
         formData.value = data;
-        formApi.setValues({ content: { ...data } });
+        formApi.setValues({
+          content: {
+            ...data,
+            meta: { ...data.meta, title: $t(data.meta?.title || '') },
+          },
+        });
       }
     }
   },
 });
 
+const { getDictByName } = useCommonStore();
+
+const getUserStatusOptions = () => {
+  return getDictByName('system.UserStatus');
+};
+
 const [Form, formApi] = useVbenForm({
-  schema: useDetailFormSchema(),
+  schema: useDetailFormSchema(getUserStatusOptions),
   showDefaultActions: false,
 });
 </script>
