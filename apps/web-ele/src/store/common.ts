@@ -22,10 +22,15 @@ export const useCommonStore = defineStore('common', () => {
     dictList.value = dict;
   };
 
+  function $reset() {
+    dictList.value = new Map<string, DictVO[]>();
+  }
+
   return {
     getAllDict,
     getDictByName,
     setDictList,
     dictList,
+    $reset,
   };
 });
