@@ -1,10 +1,9 @@
-import type { DictVO, RoleVO } from '@vben/types';
+import type { DictVO, MenuVO, RoleVO } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { z } from '#/adapter/form';
-import { getMenuTreeListApi } from '#/api';
 import { CommonStatusEnum } from '#/utils';
 
 /** 新增/修改的表单 */
@@ -76,7 +75,9 @@ export function useDetailFormSchema(
 }
 
 /** 分配权限的表单 */
-export function useAssignAuthFormSchema(): VbenFormSchema[] {
+export function useAssignAuthFormSchema(
+  getMenuTreeList: () => Promise<MenuVO[]>,
+): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -91,8 +92,8 @@ export function useAssignAuthFormSchema(): VbenFormSchema[] {
       label: '',
       component: 'ApiVbenTree',
       componentProps: {
-        api: getMenuTreeListApi,
-        labelField: 'name',
+        api: getMenuTreeList,
+        labelField: 'meta.title',
         valueField: 'id',
         modelPropName: 'treeData',
         mode: 'multiple',

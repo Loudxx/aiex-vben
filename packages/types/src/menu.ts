@@ -20,6 +20,7 @@ interface MenuVO {
   component?: string;
   redirect?: string;
   meta?: Meta;
+  children?: MenuVO[];
 }
 
 /** 用户信息 */
@@ -37,6 +38,7 @@ interface MenuDTO {
   component?: string;
   redirect?: string;
   meta?: Meta;
+  children?: MenuDTO[];
 }
 
 /**

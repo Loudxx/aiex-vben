@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import type { RoleAuthVO, RoleVO } from '@vben/types';
+import type { MenuDTO, RoleAuthVO, RoleVO } from '@vben/types';
 
 import { ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { $t } from '@vben/locales';
 
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { genAuthApi, genAuthDetailApi } from '#/api';
+import { genAuthApi, genAuthDetailApi, getMenuTreeListApi } from '#/api';
 
 import { useAssignAuthFormSchema } from '../data';
 
@@ -43,8 +44,33 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
   },
 });
 
+const getMenuTreeList = async () => {
+  const res = await getMenuTreeListApi({
+    pageNumber: 0,
+    pageSize: 10,
+  });
+  res.forEach((item) => {
+    if (item.meta) {
+      item.meta.title = $t(item.meta?.title || '');
+    }
+    buildTreeData(item.children);
+  });
+  return res;
+};
+
+const buildTreeData = (treeData: MenuDTO[] | undefined) => {
+  if (treeData) {
+    treeData.forEach((item: MenuDTO) => {
+      if (item.meta) {
+        item.meta.title = $t(item.meta?.title || '');
+      }
+      buildTreeData(item.children);
+    });
+  }
+};
+
 const [Form, formApi] = useVbenForm({
-  schema: useAssignAuthFormSchema(),
+  schema: useAssignAuthFormSchema(getMenuTreeList),
   showDefaultActions: false,
 });
 </script>
