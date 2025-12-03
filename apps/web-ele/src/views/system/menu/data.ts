@@ -1,4 +1,4 @@
-import type { DictVO, Recordable } from '@vben/types';
+import type { DictVO, MenuDTO, Recordable } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -10,7 +10,6 @@ import { $te } from '@vben/locales';
 import { getPopupContainer } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getMenuTreeListApi } from '#/api';
 import { $t } from '#/locales';
 import { componentKeys } from '#/router/routes';
 
@@ -44,7 +43,9 @@ export function getMenuTypeOptions() {
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(
+  getMenuTreeList: () => Promise<MenuDTO[]>,
+): VbenFormSchema[] {
   return [
     {
       fieldName: 'id',
@@ -92,7 +93,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       component: 'ApiTreeSelect',
       componentProps: {
-        api: getMenuTreeListApi,
+        api: getMenuTreeList,
         class: 'w-full',
         filterTreeNode(input: string, node: Recordable<any>) {
           if (!input || input.length === 0) {

@@ -99,4 +99,21 @@ async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
   });
 }
 
-export { $t, elementLocale, setupI18n };
+/**
+ * 获取所有的国际化数据
+ * @param lang
+ */
+// async function getAllLocal(lang: SupportedLanguagesType) {
+//   switch (lang) {
+//     case 'en-US': {
+//       elementLocale.value = enLocale;
+//       break;
+//     }
+//     case 'zh-CN': {
+//       elementLocale.value = defaultLocale;
+//       break;
+//     }
+//   }
+// }
+
+export { $t, elementLocale, loadMessages, setupI18n };

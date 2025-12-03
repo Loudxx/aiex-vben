@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import type { MenuVO } from '@vben/types';
+import type { MenuDTO, MenuVO } from '@vben/types';
 
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { $t } from '@vben/locales';
 
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { saveMenuApi } from '#/api';
+import { getMenuTreeListApi, saveMenuApi } from '#/api';
 
 import { useFormSchema } from '../data';
 
@@ -42,8 +43,33 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
   },
 });
 
+const getMenuTreeList = async () => {
+  const res = await getMenuTreeListApi({
+    pageNumber: 0,
+    pageSize: 10,
+  });
+  res.forEach((item: MenuDTO) => {
+    if (item.meta) {
+      item.meta.title = $t(item.meta?.title || '');
+    }
+    buildTreeData(item.children);
+  });
+  return res;
+};
+
+const buildTreeData = (treeData: MenuDTO[] | undefined) => {
+  if (treeData) {
+    treeData.forEach((item: MenuDTO) => {
+      if (item.meta) {
+        item.meta.title = $t(item.meta?.title || '');
+      }
+      buildTreeData(item.children);
+    });
+  }
+};
+
 const [Form, formApi] = useVbenForm({
-  schema: useFormSchema(),
+  schema: useFormSchema(getMenuTreeList),
   showDefaultActions: false,
 });
 
